@@ -1,0 +1,67 @@
+/// Layout numbers: spacing, corner radii, sizes, font sizes and opacities.
+///
+/// Widgets and the theme use these names instead of bare numbers, so the
+/// visual rhythm is defined once. Pure Dart; values are logical pixels.
+abstract final class AppSpacing {
+  static const xxs = 3.0;
+  static const xs = 4.0;
+  static const sm = 6.0;
+  static const md = 8.0;
+  static const lg = 12.0;
+  static const xl = 16.0;
+  static const xxl = 20.0;
+  static const xxxl = 24.0;
+  static const huge = 32.0;
+}
+
+abstract final class AppRadius {
+  static const sm = 10.0;
+  static const md = 12.0;
+  static const lg = 14.0;
+  static const xl = 16.0;
+  static const xxl = 20.0;
+}
+
+abstract final class AppSizes {
+  // Icons.
+  static const iconSm = 18.0;
+  static const iconMd = 20.0;
+  static const iconLg = 36.0;
+  static const iconXl = 64.0;
+
+  // Controls.
+  static const buttonHeight = 52.0;
+  static const retryButtonWidth = 140.0;
+  static const retryButtonHeight = 48.0;
+  static const brandLogo = 48.0;
+  static const inlineSpinner = 22.0;
+  static const inlineSpinnerStroke = 2.5;
+  static const focusedBorderWidth = 1.5;
+  static const appBarScrolledElevation = 0.5;
+  static const skeletonHeight = 96.0;
+
+  /// Content never gets wider than this (tablets, landscape keyboards).
+  static const maxFormWidth = 440.0;
+}
+
+/// Font sizes for the few styles that are not one of Material 3's type-scale
+/// roles. Everything else takes its size from the M3 scale (see
+/// `AppTextStyles`).
+abstract final class AppFontSizes {
+  static const badge = 10.5;
+  static const navLabel = 12.0;
+  static const dialogBody = 15.0;
+  static const button = 16.0;
+  static const appBarTitle = 18.0;
+  static const dialogTitle = 20.0;
+
+  static const dialogBodyLineHeight = 1.4;
+  static const badgeLetterSpacing = 0.4;
+}
+
+abstract final class AppOpacity {
+  static const subtleTint = 0.08;
+  static const tint = 0.12;
+  static const border = 0.3;
+  static const skeletonMin = 0.45;
+}

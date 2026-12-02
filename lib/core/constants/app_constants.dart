@@ -1,0 +1,45 @@
+/// App-level configuration: names, limits, timeouts and durations.
+///
+/// Pure Dart (no Flutter imports), so domain and data code can use it too.
+/// User-visible text lives in `AppStrings`, layout numbers in `app_dimens.dart`,
+/// widget keys in `AppKeys`.
+abstract final class AppConstants {
+  static const appName = 'Orbit Investor';
+
+  // Networking.
+  static const connectTimeout = Duration(seconds: 10);
+  static const receiveTimeout = Duration(seconds: 15);
+  static const sendTimeout = Duration(seconds: 10);
+
+  // Login rules (LGN-01 / LGN-02).
+  static const usernameMinLength = 4;
+  static const usernameMaxLength = 30;
+  static const passwordMinLength = 8;
+
+  /// Hard caps on what the fields accept at all, so malformed or huge input
+  /// never reaches the API or storage. Larger than the validation limits, so
+  /// the user still sees the "4–30 characters" message.
+  static const usernameInputCap = 64;
+  static const passwordInputCap = 128;
+
+  // Developer tools and the mock server.
+  /// `--dart-define` that enables developer tools in a release (demo) build.
+  static const devToolsDefine = 'DEV_TOOLS';
+  static const defaultMockLatency = Duration(milliseconds: 900);
+  static const maxMockLatencyMs = 4000;
+  static const mockLatencySliderSteps = 16;
+
+  // Animation.
+  static const skeletonPulseDuration = Duration(milliseconds: 900);
+}
+
+/// HTTP status codes the app reacts to.
+abstract final class HttpStatusCode {
+  static const unauthorized = 401;
+  static const notFound = 404;
+  static const internalServerError = 500;
+  static const serviceUnavailable = 503;
+
+  /// Every status at or above this is a server failure.
+  static const serverErrorMin = 500;
+}
