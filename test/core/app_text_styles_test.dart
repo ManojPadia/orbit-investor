@@ -5,7 +5,7 @@ import 'package:orbit_investor/core/constants/app_dimens.dart';
 import 'package:orbit_investor/core/theme/app_theme.dart';
 
 void main() {
-  test('styles keep the platform font family and are 2 pt above M3', () {
+  test('styles keep the platform font family and M3 sizes', () {
     final themed = Typography.englishLike2021
         .merge(Typography.material2021(platform: defaultTargetPlatform).black);
 
@@ -13,19 +13,19 @@ void main() {
     expect(AppTextStyles.headline.fontFamily, isNotNull);
     expect(
       AppTextStyles.headline.fontSize,
-      themed.headlineSmall!.fontSize! + 2,
+      themed.headlineSmall!.fontSize!,
     );
     expect(AppTextStyles.body.fontFamily, themed.bodyMedium!.fontFamily);
-    expect(AppTextStyles.body.fontSize, themed.bodyMedium!.fontSize! + 2);
-    expect(AppTextStyles.caption.fontSize, themed.bodySmall!.fontSize! + 2);
+    expect(AppTextStyles.body.fontSize, themed.bodyMedium!.fontSize!);
+    expect(AppTextStyles.caption.fontSize, themed.bodySmall!.fontSize!);
   });
 
-  test("Material's own text (buttons, chips, inputs) is 2 pt larger too", () {
+  test("Material's own text (buttons, chips, inputs) uses the same sizes", () {
     // M3 sizes live in the geometry theme; ThemeData's textTheme has none.
     const base = Typography.englishLike2021;
     final theme = AppTheme.light().textTheme;
-    expect(theme.labelLarge!.fontSize, base.labelLarge!.fontSize! + 2);
-    expect(theme.bodyLarge!.fontSize, base.bodyLarge!.fontSize! + 2);
+    expect(theme.labelLarge!.fontSize, base.labelLarge!.fontSize!);
+    expect(theme.bodyLarge!.fontSize, base.bodyLarge!.fontSize!);
     expect(theme.bodyMedium!.fontSize, AppTextStyles.body.fontSize);
   });
 
@@ -66,11 +66,11 @@ void main() {
     expect(theme.navigationBarTheme.labelTextStyle!.resolve({}), AppTextStyles.navLabel);
   });
 
-  test('sizes are Material + 2, rounded to the nearest even number', () {
-    expect(AppFontSizes.scaled(14), 16);
-    expect(AppFontSizes.scaled(11), 14);
-    expect(AppFontSizes.scaled(45), 48);
-    expect(AppFontSizes.scaled(57), 60);
+  test('sizes are Material\'s, rounded to the nearest even number', () {
+    expect(AppFontSizes.scaled(14), 14);
+    expect(AppFontSizes.scaled(11), 12);
+    expect(AppFontSizes.scaled(45), 46);
+    expect(AppFontSizes.scaled(57), 58);
   });
 
   test('every font size in the app is an even number', () {

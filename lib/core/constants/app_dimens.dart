@@ -71,24 +71,24 @@ abstract final class AppSizes {
 /// roles. Everything else takes its size from the M3 scale (see
 /// `AppTextStyles`).
 abstract final class AppFontSizes {
-  /// Added to every Material 3 type-scale size, so all text in the app is
-  /// this many points larger than Material's defaults (larger text for
-  /// readability). The custom sizes below already include it.
-  static const typeScaleDelta = 2.0;
+  /// Added to every Material 3 type-scale size. 0 keeps Material's own
+  /// sizes: +2 read too large on iOS devices. The custom sizes below already
+  /// include it.
+  static const typeScaleDelta = 0.0;
 
-  /// Material's size for a role, raised by [typeScaleDelta] and rounded to
+  /// Material's size for a role, shifted by [typeScaleDelta] and rounded to
   /// the nearest even number (ties go up): every font size in the app is
-  /// even. M3's 57 / 45 / 11 become 60 / 48 / 14.
+  /// even. M3's 57 / 45 / 11 become 58 / 46 / 12.
   static double scaled(double materialSize) =>
       ((materialSize + typeScaleDelta) / 2).roundToDouble() * 2;
 
   // Custom sizes: even, and already include [typeScaleDelta].
-  static const badge = 12.0;
-  static const navLabel = 14.0;
-  static const dialogBody = 18.0;
-  static const button = 18.0;
-  static const appBarTitle = 20.0;
-  static const dialogTitle = 22.0;
+  static const badge = 10.0;
+  static const navLabel = 12.0;
+  static const dialogBody = 16.0;
+  static const button = 16.0;
+  static const appBarTitle = 18.0;
+  static const dialogTitle = 20.0;
 
   static const dialogBodyLineHeight = 1.4;
   static const badgeLetterSpacing = 0.4;

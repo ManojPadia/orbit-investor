@@ -20,14 +20,14 @@ abstract final class AppTextStyles {
   /// be the receiver - merging them *into* the platform styles would replace
   /// those wholesale and drop the font family.
   ///
-  /// Every size is raised by 2 and kept even ([AppFontSizes.scaled]).
+  /// Every size is Material's, kept even ([AppFontSizes.scaled]).
   static final TextTheme _scale = _scaled(
     Typography.englishLike2021.merge(
       Typography.material2021(platform: defaultTargetPlatform).black,
     ),
   );
 
-  /// Every role's size through [AppFontSizes.scaled] (+2, rounded to even).
+  /// Every role's size through [AppFontSizes.scaled] (rounded to even).
   static TextTheme _scaled(TextTheme t) {
     TextStyle? grow(TextStyle? s) {
       final size = s?.fontSize;
@@ -160,11 +160,11 @@ abstract final class AppTextStyles {
 
   /// The theme's text roles, so Material widgets (inputs, chips, list tiles,
   /// dropdowns) render with the same styles as our own text.
-  /// Every role is raised by [AppFontSizes.typeScaleDelta] too, so
-  /// Material's own text (input fields, buttons, snackbars) grows with ours.
+  /// Every role is shifted by [AppFontSizes.typeScaleDelta] too, so
+  /// Material's own text (input fields, buttons, snackbars) matches ours.
   static TextTheme textTheme(TextTheme base) {
     // `base` carries colours only (ThemeData adds sizes later), so take the
-    // already-raised sizes from [_scale] rather than applying a delta.
+    // already-scaled sizes from [_scale] rather than applying a delta.
     final grown = base.merge(_scale);
     return grown.copyWith(
       headlineSmall: grown.headlineSmall?.merge(headline),
