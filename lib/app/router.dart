@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/theme/app_theme.dart';
 import '../features/auth/application/session_controller.dart';
 import '../features/auth/domain/session.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/calculator/presentation/calculator_screen.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../features/portfolio/presentation/portfolio_screen.dart';
+import '../features/portfolio/presentation/scheme_details_screen.dart';
+import '../features/transactions/presentation/transaction_details_screen.dart';
+import '../features/transactions/presentation/transaction_history_screen.dart';
+import 'routes.dart';
+import 'shell/app_shell.dart';
 
-/// Route paths, in one place.
-abstract final class Routes {
-  static const login = '/login';
-  static const home = '/home';
-  static const portfolio = '/portfolio';
-  static const calculator = '/calculator';
-}
+export 'routes.dart';
 
 /// The app router.
 ///
@@ -22,6 +23,11 @@ abstract final class Routes {
 /// at startup) goes to `/home`. `redirect` *replaces* the location, so after
 /// login the back button cannot return to the login screen (LGN-07), and after
 /// logout or session expiry it cannot return into the app.
+///
+/// Signed-in screens sit in a [StatefulShellRoute.indexedStack] (NAV-02/03):
+/// one navigator per tab, kept alive in an `IndexedStack`, so each tab keeps
+/// its own stack, scroll positions and widget state when the user switches
+/// away, and sub-screens render inside the shell with the bottom bar visible.
 final routerProvider = Provider<GoRouter>((ref) {
   final authChanges = ValueNotifier<AuthState>(ref.read(sessionControllerProvider));
   ref
@@ -43,43 +49,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.login,
         builder: (context, state) => const LoginScreen(),
       ),
-      // Phase 2 replaces this with the three-tab StatefulShellRoute.
-      GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const _HomePlaceholder(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        // Branch order must match AppTab (Home, Portfolio, Calculator).
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'transactions',
+                    builder: (context, state) => const TransactionHistoryScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':transactionId',
+                        builder: (context, state) => TransactionDetailsScreen(
+                          transactionId: state.pathParameters['transactionId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.portfolio,
+                builder: (context, state) => const PortfolioScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'schemes/:schemeCode',
+                    builder: (context, state) => SchemeDetailsScreen(
+                      schemeCode: state.pathParameters['schemeCode']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.calculator,
+                builder: (context, state) => const CalculatorScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
-
-class _HomePlaceholder extends ConsumerWidget {
-  const _HomePlaceholder();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(sessionControllerProvider);
-    final name = auth is Authenticated ? auth.session.investor.name : '';
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Hello, $name'),
-        actions: [
-          IconButton(
-            key: const Key('logout'),
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(sessionControllerProvider.notifier).logout(),
-          ),
-        ],
-      ),
-      body: const Center(
-        child: Text(
-          'Home dashboard arrives in Phase 3',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-      ),
-    );
-  }
-}

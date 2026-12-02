@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/router.dart';
+import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
 import 'package:orbit_investor/core/storage/secure_store.dart';
 import 'package:orbit_investor/features/auth/application/session_controller.dart';
 import 'package:orbit_investor/features/auth/presentation/login_screen.dart';
+import 'package:orbit_investor/features/home/presentation/home_screen.dart';
 
 import '../../helpers/test_overrides.dart';
 
@@ -120,7 +122,7 @@ void main() {
     await tearDownApp(tester);
   });
 
-  testWidgets('success replaces the stack with Home; logout returns to login',
+  testWidgets('success replaces the stack with the Home tab; logout returns to login',
       (tester) async {
     final secure = InMemorySecureStore();
     final container = await pumpApp(tester, secure: secure);
@@ -132,6 +134,9 @@ void main() {
 
     expect(find.text('Hello, Demo Investor'), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
+    // Lands on the Home tab of the signed-in shell.
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(AppShell), findsOneWidget);
     // LGN-07: Login is not underneath Home.
     expect(container.read(routerProvider).canPop(), isFalse);
     expect(secure.values[SecureKeys.sessionToken], isNotNull);

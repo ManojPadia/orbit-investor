@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit_investor/app/app.dart';
+import 'package:orbit_investor/app/shell/app_shell.dart';
+import 'package:orbit_investor/app/shell/exit_confirm_dialog.dart';
+import 'package:orbit_investor/features/home/presentation/home_screen.dart';
+import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
+
+import '../helpers/test_overrides.dart';
+
+void main() {
+  final bottomNav = find.byKey(const Key('bottom_nav'));
+  Finder tab(AppTab tab) => find.byKey(Key('tab_${tab.name}'));
+
+  /// Starts the app signed in, on the Home tab. Returns a counter of exits.
+  Future<List<int>> pumpSignedIn(WidgetTester tester) async {
+    final exits = <int>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...testOverrides(initialSession: demoSession()),
+          appExitProvider.overrideWithValue(() async => exits.add(1)),
+        ],
+        child: const OrbitApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return exits;
+  }
+
+  /// Sends the platform's Back (Android system back button / gesture).
+  Future<void> pressSystemBack(WidgetTester tester) async {
+    final message = const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute'));
+    await tester.binding.defaultBinaryMessenger
+        .handlePlatformMessage('flutter/navigation', message, (_) {});
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapTab(WidgetTester tester, AppTab target) async {
+    await tester.tap(tab(target));
+    await tester.pumpAndSettle();
+  }
+
+  /// Disposes the ProviderScope so the session-expiry timer is cancelled.
+  Future<void> tearDownApp(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+
+  int selectedIndex(WidgetTester tester) =>
+      tester.widget<NavigationBar>(bottomNav).selectedIndex;
+
+  testWidgets('NAV-01: three tabs, Home / Portfolio / Calculator, Home selected',
+      (tester) async {
+    await pumpSignedIn(tester);
+
+    final labels = tester
+        .widgetList<NavigationDestination>(
+          find.descendant(of: bottomNav, matching: find.byType(NavigationDestination)),
+        )
+        .map((d) => d.label)
+        .toList();
+    expect(labels, ['Home', 'Portfolio', 'Calculator']);
+
+    // Visually in that order, left to right.
+    final xs = AppTab.values.map((t) => tester.getCenter(tab(t)).dx).toList();
+    expect(xs, orderedEquals([...xs]..sort()));
+
+    expect(selectedIndex(tester), 0);
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tapTab(tester, AppTab.calculator);
+    expect(selectedIndex(tester), 2);
+    expect(find.text('Calculator'), findsWidgets);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-02: the bar stays visible on sub-screens', (tester) async {
+    await pumpSignedIn(tester);
+
+    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionHistoryScreen), findsOneWidget);
+    expect(bottomNav, findsOneWidget);
+    expect(selectedIndex(tester), 0);
+
+    await tester.tap(find.byKey(const Key('transactions_open_details')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+    expect(bottomNav, findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-03: each tab keeps its own stack across switches', (tester) async {
+    await pumpSignedIn(tester);
+
+    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.pumpAndSettle();
+    await tapTab(tester, AppTab.portfolio);
+    await tester.tap(find.byKey(const Key('portfolio_open_scheme')));
+    await tester.pumpAndSettle();
+    expect(find.text('Scheme Details'), findsOneWidget);
+
+    await tapTab(tester, AppTab.home);
+    expect(find.byType(TransactionHistoryScreen), findsOneWidget);
+
+    await tapTab(tester, AppTab.portfolio);
+    expect(find.text('Scheme Details'), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-04: Back pops within the current tab first', (tester) async {
+    await pumpSignedIn(tester);
+    await tapTab(tester, AppTab.portfolio);
+    await tester.tap(find.byKey(const Key('portfolio_open_scheme')));
+    await tester.pumpAndSettle();
+
+    await pressSystemBack(tester);
+    expect(find.byType(PortfolioScreen), findsOneWidget);
+    expect(selectedIndex(tester), 1);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-04: Back on a non-Home tab root switches to Home', (tester) async {
+    final exits = await pumpSignedIn(tester);
+    await tapTab(tester, AppTab.portfolio);
+
+    await pressSystemBack(tester);
+    expect(selectedIndex(tester), 0);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(ExitConfirmDialog), findsNothing);
+    expect(exits, isEmpty);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-04: Back on the Home root asks before exiting', (tester) async {
+    final exits = await pumpSignedIn(tester);
+
+    await pressSystemBack(tester);
+    expect(find.byType(ExitConfirmDialog), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('exit_cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExitConfirmDialog), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(exits, isEmpty);
+
+    await pressSystemBack(tester);
+    await tester.tap(find.byKey(const Key('exit_confirm')));
+    await tester.pumpAndSettle();
+    expect(exits, hasLength(1));
+    await tearDownApp(tester);
+  });
+
+  testWidgets('NAV-05: re-tapping the selected tab pops it to its root', (tester) async {
+    await pumpSignedIn(tester);
+    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('transactions_open_details')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionDetailsScreen), findsOneWidget);
+
+    await tapTab(tester, AppTab.home);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(TransactionHistoryScreen), findsNothing);
+    expect(find.byType(TransactionDetailsScreen), findsNothing);
+    await tearDownApp(tester);
+  });
+}
