@@ -42,3 +42,4 @@ app.*.map.json
 graft/
 .ignore
 ROADMAP.md
+CLAUDE.md

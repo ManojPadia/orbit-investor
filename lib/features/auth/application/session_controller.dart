@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/providers.dart';
+import '../data/auth_interceptor.dart';
+import '../data/session_storage.dart';
+import '../domain/session.dart';
+
+/// The session restored from secure storage at startup (null if none).
+/// Overridden in `main()` after reading the keystore.
+final initialSessionProvider = Provider<Session?>((ref) => null);
+
+/// Single source of truth for "who is signed in". The router listens to it
+/// to decide between the login screen and the app.
+class SessionController extends Notifier<AuthState> {
+  Timer? _expiryTimer;
+
+  @override
+  AuthState build() {
+    ref.onDispose(() => _expiryTimer?.cancel());
+    final restored = ref.read(initialSessionProvider);
+    if (restored == null) return const Unauthenticated();
+    if (restored.isExpiredAt(DateTime.now())) {
+      // A stale session from a previous run: drop it quietly.
+      unawaited(ref.read(sessionStorageProvider).clear());
+      return const Unauthenticated(sessionExpired: true);
+    }
+    _scheduleExpiry(restored);
+    return Authenticated(restored);
+  }
+
+  Session? get session => switch (state) {
+        Authenticated(:final session) => session,
+        Unauthenticated() => null,
+      };
+
+  Future<void> signIn(Session session) async {
+    await ref.read(sessionStorageProvider).save(session);
+    _scheduleExpiry(session);
+    state = Authenticated(session);
+  }
+
+  /// User-initiated logout: forget the token and wipe the offline cache.
+  Future<void> logout() => _signOut(expired: false);
+
+  /// The token expired or the server rejected it.
+  Future<void> expire() async {
+    if (state is Unauthenticated) return; // already handled
+    await _signOut(expired: true);
+  }
+
+  Future<void> _signOut({required bool expired}) async {
+    _expiryTimer?.cancel();
+    state = Unauthenticated(sessionExpired: expired);
+    await ref.read(sessionStorageProvider).clear();
+    await ref.read(cacheStoreProvider).clear();
+  }
+
+  /// Signs the user out when the token expires, even if they are idle.
+  void _scheduleExpiry(Session session) {
+    _expiryTimer?.cancel();
+    final remaining = session.expiresAt.difference(DateTime.now());
+    _expiryTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      () => unawaited(expire()),
+    );
+  }
+}
+
+final sessionControllerProvider =
+    NotifierProvider<SessionController, AuthState>(SessionController.new);
+
+/// The auth interceptor reads the session lazily (inside callbacks), so the
+/// Dio client and the session controller do not depend on each other at
+/// build time.
+final authInterceptorProvider = Provider<Interceptor>(
+  (ref) => AuthInterceptor(
+    readSession: () {
+      final s = ref.read(sessionControllerProvider.notifier).session;
+      return s == null ? null : (token: s.token, expiresAt: s.expiresAt);
+    },
+    onSessionExpired: () =>
+        unawaited(ref.read(sessionControllerProvider.notifier).expire()),
+  ),
+);
+
+/// Registers the auth interceptor on the shared Dio client.
+final appInterceptorsOverride = extraInterceptorsProvider.overrideWith(
+  (ref) => [ref.watch(authInterceptorProvider)],
+);
