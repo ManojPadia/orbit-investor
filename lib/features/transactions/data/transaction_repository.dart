@@ -8,14 +8,22 @@ import '../../../core/network/cached_fetch.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/cache_store.dart';
 import '../domain/transaction.dart';
+import '../domain/transaction_details.dart';
+import '../domain/transaction_filter.dart';
 
 /// Reads transactions. Throws only `ApiException`s.
 abstract interface class TransactionRepository {
   /// One page of `GET /transactions`, newest first. Pages are 1-based.
+  /// [filter] is applied by the server (TXN-05).
   Future<Fetched<TransactionPage>> fetchPage({
     required int page,
     required int pageSize,
+    TransactionFilter filter = TransactionFilter.none,
   });
+
+  /// `GET /transactions/{id}` (TXD-01). Throws `NotFoundException` for an
+  /// unknown id (TXD-05).
+  Future<Fetched<TransactionDetails>> fetchDetails(String transactionId);
 }
 
 class ApiTransactionRepository implements TransactionRepository {
@@ -28,16 +36,41 @@ class ApiTransactionRepository implements TransactionRepository {
   Future<Fetched<TransactionPage>> fetchPage({
     required int page,
     required int pageSize,
-  }) => networkFirst(
-    cache: _cache,
-    cacheKey: CacheKeys.transactionsPage(page, pageSize),
-    fetchRaw: () => _api.get(
-      ApiEndpoints.transactions,
-      query: {'page': page, 'pageSize': pageSize},
-      parse: (b) => b,
-    ),
-    parse: (json) => TransactionPage.fromJson(asJsonObject(json)),
-  );
+    TransactionFilter filter = TransactionFilter.none,
+  }) {
+    final type = filter.type?.apiValue;
+    final status = filter.status?.apiValue;
+    return networkFirst(
+      cache: _cache,
+      cacheKey: CacheKeys.transactionsPage(
+        page,
+        pageSize,
+        type: type,
+        status: status,
+      ),
+      fetchRaw: () => _api.get(
+        ApiEndpoints.transactions,
+        query: {
+          'page': page,
+          'pageSize': pageSize,
+          'type': ?type,
+          'status': ?status,
+        },
+        parse: (b) => b,
+      ),
+      parse: (json) => TransactionPage.fromJson(asJsonObject(json)),
+    );
+  }
+
+  @override
+  Future<Fetched<TransactionDetails>> fetchDetails(String transactionId) =>
+      networkFirst(
+        cache: _cache,
+        cacheKey: CacheKeys.transactionDetails(transactionId),
+        fetchRaw: () =>
+            _api.get(ApiEndpoints.transaction(transactionId), parse: (b) => b),
+        parse: (json) => TransactionDetails.fromJson(asJsonObject(json)),
+      );
 }
 
 final transactionRepositoryProvider = Provider<TransactionRepository>(

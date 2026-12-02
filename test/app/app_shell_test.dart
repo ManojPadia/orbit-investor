@@ -11,6 +11,7 @@ import 'package:orbit_investor/features/home/presentation/home_screen.dart';
 import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
 
 import '../helpers/test_overrides.dart';
 
@@ -58,6 +59,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens Details from the first row of Transaction History.
+  Future<void> openFirstTransaction(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AppKeys.transactionsList),
+        matching: find.byType(TransactionRow),
+      ).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapTab(WidgetTester tester, AppTab target) async {
     await tester.tap(tab(target));
     await tester.pumpAndSettle();
@@ -102,8 +114,7 @@ void main() {
     expect(bottomNav, findsOneWidget);
     expect(selectedIndex(tester), 0);
 
-    await tester.tap(find.byKey(AppKeys.transactionsOpenDetails));
-    await tester.pumpAndSettle();
+    await openFirstTransaction(tester);
     expect(find.byType(TransactionDetailsScreen), findsOneWidget);
     expect(bottomNav, findsOneWidget);
     await tearDownApp(tester);
@@ -172,8 +183,7 @@ void main() {
   testWidgets('NAV-05: re-tapping the selected tab pops it to its root', (tester) async {
     await pumpSignedIn(tester);
     await openHistory(tester);
-    await tester.tap(find.byKey(AppKeys.transactionsOpenDetails));
-    await tester.pumpAndSettle();
+    await openFirstTransaction(tester);
     expect(find.byType(TransactionDetailsScreen), findsOneWidget);
 
     await tapTab(tester, AppTab.home);

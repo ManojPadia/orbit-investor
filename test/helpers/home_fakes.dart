@@ -8,10 +8,14 @@ import 'package:orbit_investor/features/sips/data/sip_repository.dart';
 import 'package:orbit_investor/features/sips/domain/sip.dart';
 import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
 import 'package:orbit_investor/features/transactions/domain/transaction.dart';
+import 'package:orbit_investor/features/transactions/domain/transaction_details.dart';
+import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
 
 /// A scripted response: data, an error, or a [Completer] the test controls.
 class Script<T> {
   Script.data(T value) : _next = (() async => Fetched(value));
+  Script.cached(T value, DateTime savedAt)
+    : _next = (() async => Fetched(value, cachedAt: savedAt));
   Script.error(Object error) : _next = (() async => throw error);
   Script.pending(Completer<Fetched<T>> completer)
     : _next = (() => completer.future);
@@ -44,19 +48,35 @@ class FakeSipRepository implements SipRepository {
 }
 
 class FakeTransactionRepository implements TransactionRepository {
-  FakeTransactionRepository(this.script);
+  FakeTransactionRepository(this.script, {this.detailsScript});
+
+  /// Answer for any page without its own entry in [pageScripts].
   Script<TransactionPage> script;
+  final pageScripts = <int, Script<TransactionPage>>{};
+  Script<TransactionDetails>? detailsScript;
   int calls = 0;
   final requested = <({int page, int pageSize})>[];
+  final filters = <TransactionFilter>[];
+  final detailsRequested = <String>[];
 
   @override
   Future<Fetched<TransactionPage>> fetchPage({
     required int page,
     required int pageSize,
+    TransactionFilter filter = TransactionFilter.none,
   }) {
     calls++;
     requested.add((page: page, pageSize: pageSize));
-    return script._next();
+    filters.add(filter);
+    return (pageScripts[page] ?? script)._next();
+  }
+
+  @override
+  Future<Fetched<TransactionDetails>> fetchDetails(String transactionId) {
+    detailsRequested.add(transactionId);
+    final details = detailsScript;
+    if (details == null) throw StateError('No details scripted');
+    return details._next();
   }
 }
 
@@ -139,7 +159,10 @@ ActiveSips sampleSips({List<Sip>? sips}) {
 
 const emptySips = ActiveSips(activeCount: 0, totalMonthlyAmount: 0, sips: []);
 
-TransactionSummary sampleTransaction(String id) => TransactionSummary(
+TransactionSummary sampleTransaction(
+  String id, {
+  TransactionStatus status = TransactionStatus.success,
+}) => TransactionSummary(
   transactionId: id,
   schemeCode: 'S101',
   schemeName: 'Orbit Large Cap Fund - Direct Plan - Growth',
@@ -147,13 +170,56 @@ TransactionSummary sampleTransaction(String id) => TransactionSummary(
   type: TransactionType.sip,
   date: DateTime(2026, 11, 15),
   amount: 5000,
-  status: TransactionStatus.success,
+  status: status,
 );
 
-TransactionPage samplePage({int count = 5}) => TransactionPage(
-  items: [for (var i = 0; i < count; i++) sampleTransaction('TXN$i')],
-  page: 1,
-  pageSize: 5,
+TransactionPage samplePage({
+  int count = 5,
+  int page = 1,
+  int pageSize = 5,
+  bool hasMore = false,
+  String prefix = 'TXN',
+}) => TransactionPage(
+  items: [for (var i = 0; i < count; i++) sampleTransaction('$prefix$i')],
+  page: page,
+  pageSize: pageSize,
   totalItems: count,
-  hasMore: false,
+  hasMore: hasMore,
+);
+
+/// A SUCCESS SIP transaction with every field, as in brief 5.6.
+TransactionDetails sampleDetails({
+  String id = 'TXN26111604',
+  TransactionStatus status = TransactionStatus.success,
+}) => TransactionDetails(
+  transactionId: id,
+  schemeCode: 'S101',
+  schemeName: 'Orbit Large Cap Fund - Direct Plan - Growth',
+  category: AssetCategory.equity,
+  categoryLabel: 'Equity',
+  folioNumber: '1023456789',
+  type: TransactionType.sip,
+  sipId: 'SIP000781',
+  instalmentNumber: 35,
+  date: DateTime(2026, 11, 16),
+  status: status,
+  statusMessage: 'Units allotted successfully.',
+  amount: 5000,
+  nav: 101.88,
+  navDate: DateTime(2026, 11, 16),
+  units: 49.075,
+  charges: const TransactionCharges(
+    stampDuty: 0.25,
+    stt: 0,
+    exitLoad: 0,
+    totalCharges: 0.25,
+  ),
+  netAmount: 4999.75,
+  paymentMode: PaymentMode.mandate,
+  bankName: 'HDFC Bank',
+  maskedAccountNumber: 'XXXXXX4521',
+  statusHistory: [
+    StatusEvent(label: 'Order placed', timestamp: DateTime(2026, 11, 16, 9)),
+    StatusEvent(label: 'Units allotted', timestamp: DateTime(2026, 11, 17, 18)),
+  ],
 );

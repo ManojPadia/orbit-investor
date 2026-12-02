@@ -61,6 +61,10 @@ abstract final class AppSizes {
   static const transactionIconCircle = 40.0;
   static const sheetHandleWidth = 36.0;
   static const sheetHandleHeight = 4.0;
+
+  // Transaction details (TXD-06 status timeline).
+  static const timelineDot = 12.0;
+  static const timelineLineWidth = 2.0;
 }
 
 /// Font sizes for the few styles that are not one of Material 3's type-scale

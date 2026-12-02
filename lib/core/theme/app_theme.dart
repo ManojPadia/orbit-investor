@@ -93,6 +93,24 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Filter chips (TXN-05): navy when selected, white with a hairline
+      // border otherwise, so they match the brief's palette.
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.navy
+              : Colors.white,
+        ),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const BorderSide(color: AppColors.navy)
+              : const BorderSide(color: AppColors.divider),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xxl),
+        ),
+        showCheckmark: false,
+      ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     );
   }

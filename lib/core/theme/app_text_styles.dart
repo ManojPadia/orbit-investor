@@ -75,6 +75,16 @@ abstract final class AppTextStyles {
   static final captionSecondary =
       _scale.bodySmall!.copyWith(color: AppColors.textSecondary);
 
+  /// Heading of an error-styled box, e.g. a failed transaction (TXD-03).
+  static final errorTitle = _scale.bodyMedium!
+      .copyWith(fontWeight: _bold, color: AppColors.loss);
+
+  /// Filter chip label, unselected and selected (TXN-05).
+  static final chip = _scale.labelLarge!
+      .copyWith(fontWeight: _medium, color: AppColors.textPrimary);
+  static final chipSelected = _scale.labelLarge!
+      .copyWith(fontWeight: _semiBold, color: AppColors.onNavy);
+
   /// Short label under an icon (quick-action tiles).
   static final label =
       _scale.labelMedium!.copyWith(color: AppColors.textPrimary);

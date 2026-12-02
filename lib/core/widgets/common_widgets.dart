@@ -42,16 +42,18 @@ class StatusBadge extends StatelessWidget {
   final TransactionStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
+  Widget build(BuildContext context) =>
+      TagPill(text: status.label, color: statusColor(status));
+}
+
+/// The colour that stands for a transaction status everywhere: badges, the
+/// status timeline.
+Color statusColor(TransactionStatus status) => switch (status) {
       TransactionStatus.success => AppColors.gain,
       TransactionStatus.pending => AppColors.pending,
       TransactionStatus.failed => AppColors.loss,
       TransactionStatus.unknown => AppColors.neutral,
     };
-    return TagPill(text: status.label, color: color);
-  }
-}
 
 /// A signed amount and/or percentage, green when >= 0 and red when negative.
 class ChangeText extends StatelessWidget {

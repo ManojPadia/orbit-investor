@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'constants/app_constants.dart';
 import 'network/api_client.dart';
@@ -18,6 +19,17 @@ import 'storage/secure_store.dart';
 /// The current time. A provider so date rules (e.g. "SIP due soon") are
 /// testable with a fixed clock.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Copies text to the system clipboard. A provider so widget tests can
+/// observe it without a platform channel.
+final copyToClipboardProvider = Provider<Future<void> Function(String text)>(
+  (ref) => (text) => Clipboard.setData(ClipboardData(text: text)),
+);
+
+/// Opens the platform share sheet with [text].
+final shareTextProvider = Provider<Future<void> Function(String text)>(
+  (ref) => (text) => SharePlus.instance.share(ShareParams(text: text)),
+);
 
 final secureStoreProvider = Provider<SecureStore>((ref) => FlutterSecureStore());
 

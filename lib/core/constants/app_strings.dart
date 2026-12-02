@@ -43,12 +43,14 @@ abstract final class AppStrings {
   static const hidePassword = 'Hide password';
   static const loginButton = 'Log in';
   static const loggingIn = 'Logging in';
-  static const loginDemoHint = 'Demo: demo.investor / Demo@1234\n'
+  static const loginDemoHint =
+      'Demo: demo.investor / Demo@1234\n'
       'Long-press the logo for developer settings.';
 
   // Login validation (LGN-01 / LGN-02): exact wording from the brief.
   static const usernameRequired = 'Please enter your username';
-  static const usernameLength = 'Username must be '
+  static const usernameLength =
+      'Username must be '
       '${AppConstants.usernameMinLength}–${AppConstants.usernameMaxLength} '
       'characters';
   static const usernameInvalidChars =
@@ -81,7 +83,8 @@ abstract final class AppStrings {
   static const maskedAmount = '₹ ••••••';
   static String performanceCaption(String period) =>
       'Current value vs amount invested · $period';
-  static const performanceUnavailable = 'Performance history is not available yet';
+  static const performanceUnavailable =
+      'Performance history is not available yet';
   static const performanceChartSemantics =
       'Chart of current value against amount invested over time';
 
@@ -125,20 +128,67 @@ abstract final class AppStrings {
   static const noTransactions = 'No transactions yet';
 
   /// Two short facts on one line: `SIP · 18 Nov 2026`.
-  static String dotSeparated(String first, String second) =>
-      '$first · $second';
+  static String dotSeparated(String first, String second) => '$first · $second';
 
   /// One line of a chart tooltip: `Invested: ₹4,45,000.00`.
   static String labelledValue(String label, String value) => '$label: $value';
 
-  // Transactions (SCR-03 / SCR-04).
+  // Transaction history (SCR-03, TXN-01..05).
   static const transactionHistoryTitle = 'Transaction History';
-  static const transactionHistoryPlaceholder =
-      'Transaction history arrives in Phase 4';
-  static const openTransaction = 'Open a transaction';
+  static const noFilteredTransactions = 'No transactions match these filters';
+  static const clearFilters = 'Clear filters';
+  static const filterAll = 'All';
+  static const filterByType = 'Filter by type';
+  static const filterByStatus = 'Filter by status';
+  static const endOfList = "You've reached the end";
+  static const loadingMoreTransactions = 'Loading more transactions';
+
+  // Transaction details (SCR-04, TXD-01..06).
   static const transactionDetailsTitle = 'Transaction Details';
-  static const transactionDetailsPlaceholder =
-      'Transaction details arrive in Phase 4';
+  static const transactionNotFound = 'Transaction not found';
+  static const transactionNotFoundMessage =
+      'We could not find this transaction. It may have been removed.';
+  static const goBack = 'Go back';
+  static const failureReason = 'Failure reason';
+  static const detailsSchemeSection = 'Scheme';
+  static const detailsTransactionSection = 'Transaction';
+  static const detailsAllotmentSection = 'Allotment';
+  static const detailsChargesSection = 'Charges';
+  static const detailsPaymentSection = 'Payment';
+  static const detailsTimelineSection = 'Status timeline';
+  static const category = 'Category';
+  static const transactionId = 'Transaction ID';
+  static const transactionType = 'Type';
+  static const transactionDate = 'Date';
+  static const folioNumber = 'Folio number';
+  static const instalmentNumber = 'Instalment';
+  static const nav = 'NAV';
+  static const navDate = 'NAV date';
+  static const units = 'Units';
+  static const awaitingAllotment = 'Awaiting allotment';
+  static const stampDuty = 'Stamp duty';
+  static const stt = 'STT';
+  static const exitLoad = 'Exit load';
+  static const totalCharges = 'Total charges';
+  static const netAmount = 'Net amount';
+  static const paymentMode = 'Payment mode';
+  static const bankName = 'Bank';
+  static const accountNumber = 'Account';
+  static const copyTransactionId = 'Copy transaction ID';
+  static const transactionIdCopied = 'Transaction ID copied';
+  static const shareTransaction = 'Share transaction';
+
+  /// TXD-06: what the share sheet receives. No payment or account details.
+  static String transactionShareText({
+    required String type,
+    required String scheme,
+    required String amount,
+    required String date,
+    required String status,
+    required String transactionId,
+  }) =>
+      '$type of $amount in $scheme on $date: $status.\n'
+      'Transaction ID: $transactionId';
 
   // Portfolio (SCR-05 / SCR-06).
   static const portfolioTitle = 'Portfolio';

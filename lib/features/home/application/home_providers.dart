@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/network/cached_fetch.dart';
 import '../../auth/application/session_controller.dart';
 import '../../calculator/application/calculator_mode_controller.dart';
@@ -22,32 +21,24 @@ import '../../transactions/domain/transaction.dart';
 // refetch (NAV-03). Each watches the session, so every new login starts
 // fresh instead of showing the previous session's data.
 
-/// Throws when signed out, so a provider rebuilt by logout never sends a
-/// request without a session (the router is already leaving Home).
-void _requireSignedIn(Ref ref) {
-  if (ref.watch(currentSessionProvider) == null) {
-    throw const UnauthorizedException();
-  }
-}
-
 /// A · Portfolio summary + performance + allocation (5.2).
 final portfolioSummaryProvider = FutureProvider<Fetched<PortfolioSummary>>((
   ref,
 ) {
-  _requireSignedIn(ref);
+  requireSignedIn(ref);
   return ref.watch(portfolioRepositoryProvider).fetchSummary();
 });
 
 /// D · Active SIPs (5.7).
 final activeSipsProvider = FutureProvider<Fetched<ActiveSips>>((ref) {
-  _requireSignedIn(ref);
+  requireSignedIn(ref);
   return ref.watch(sipRepositoryProvider).fetchActiveSips();
 });
 
 /// E · The latest transactions (5.5), first page only (HOM-12).
 final recentTransactionsProvider =
     FutureProvider<Fetched<List<TransactionSummary>>>((ref) async {
-      _requireSignedIn(ref);
+      requireSignedIn(ref);
       final fetched = await ref
           .watch(transactionRepositoryProvider)
           .fetchPage(

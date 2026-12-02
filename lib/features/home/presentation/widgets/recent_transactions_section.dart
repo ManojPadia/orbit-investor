@@ -48,6 +48,7 @@ class RecentTransactionsSection extends ConsumerWidget {
                 // than to History, which the user never opened.
                 onTap: () => context.push(
                   Routes.transactionDetails(fetched.data[i].transactionId),
+                  extra: fetched.data[i],
                 ),
               ),
             ],

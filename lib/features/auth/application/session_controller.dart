@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
 import '../data/auth_interceptor.dart';
 import '../data/session_storage.dart';
@@ -81,6 +82,15 @@ final currentSessionProvider = Provider<Session?>(
     Unauthenticated() => null,
   },
 );
+
+/// For data providers: watches the session and throws when signed out, so a
+/// provider rebuilt by logout never sends a request without a session (the
+/// router is already leaving the screen).
+void requireSignedIn(Ref ref) {
+  if (ref.watch(currentSessionProvider) == null) {
+    throw const UnauthorizedException();
+  }
+}
 
 /// The auth interceptor reads the session lazily (inside callbacks), so the
 /// Dio client and the session controller do not depend on each other at

@@ -9,6 +9,7 @@ import '../features/calculator/presentation/calculator_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/portfolio/presentation/portfolio_screen.dart';
 import '../features/portfolio/presentation/scheme_details_screen.dart';
+import '../features/transactions/domain/transaction.dart';
 import '../features/transactions/presentation/transaction_details_screen.dart';
 import '../features/transactions/presentation/transaction_history_screen.dart';
 import 'routes.dart';
@@ -29,7 +30,9 @@ export 'routes.dart';
 /// its own stack, scroll positions and widget state when the user switches
 /// away, and sub-screens render inside the shell with the bottom bar visible.
 final routerProvider = Provider<GoRouter>((ref) {
-  final authChanges = ValueNotifier<AuthState>(ref.read(sessionControllerProvider));
+  final authChanges = ValueNotifier<AuthState>(
+    ref.read(sessionControllerProvider),
+  );
   ref
     ..listen(sessionControllerProvider, (_, next) => authChanges.value = next)
     ..onDispose(authChanges.dispose);
@@ -62,12 +65,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'transactions',
-                    builder: (context, state) => const TransactionHistoryScreen(),
+                    builder: (context, state) =>
+                        const TransactionHistoryScreen(),
                     routes: [
                       GoRoute(
                         path: ':transactionId',
                         builder: (context, state) => TransactionDetailsScreen(
                           transactionId: state.pathParameters['transactionId']!,
+                          // TXD-01: the tapped row, if any, for the loading
+                          // header. Absent on a deep link.
+                          preview: switch (state.extra) {
+                            final TransactionSummary row => row,
+                            _ => null,
+                          },
                         ),
                       ),
                     ],

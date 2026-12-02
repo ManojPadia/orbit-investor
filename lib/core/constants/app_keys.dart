@@ -50,8 +50,26 @@ abstract final class AppKeys {
   /// The mode segment named [mode] (`CalculatorMode.name`).
   static Key calculatorMode(String mode) => ValueKey('calculator_mode_$mode');
 
-  // Transactions (SCR-03 / SCR-04).
-  static const transactionsOpenDetails = Key('transactions_open_details');
+  // Transaction history (SCR-03).
+  static const transactionsList = Key('transactions_list');
+  static const transactionsLoadingMore = Key('transactions_loading_more');
+  static const transactionsEndOfList = Key('transactions_end_of_list');
+  static const transactionsPageRetry = Key('transactions_page_retry');
+  static const transactionsClearFilters = Key('transactions_clear_filters');
+
+  /// The type chip for [value] (`TransactionType.name`, or `all`).
+  static Key typeFilter(String value) => ValueKey('type_filter_$value');
+
+  /// The status chip for [value] (`TransactionStatus.name`, or `all`).
+  static Key statusFilter(String value) => ValueKey('status_filter_$value');
+
+  // Transaction details (SCR-04).
+  static const transactionDetailsBody = Key('transaction_details_body');
+  static const transactionFailureBox = Key('transaction_failure_box');
+  static const transactionCopyId = Key('transaction_copy_id');
+  static const transactionShare = Key('transaction_share');
+  static const transactionStatusTimeline = Key('transaction_status_timeline');
+  static const transactionNotFoundBack = Key('transaction_not_found_back');
 
   // Portfolio (SCR-05 / SCR-06).
   static const portfolioOpenScheme = Key('portfolio_open_scheme');

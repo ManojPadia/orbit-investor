@@ -39,14 +39,27 @@ abstract final class AppConstants {
   /// HOM-11: a SIP is "due soon" when its next instalment is at most this
   /// many days away.
   static const sipDueSoonDays = 7;
+
+  // Transaction history (SCR-03).
+  /// TXN-02: the brief's suggested page size.
+  static const transactionPageSize = 10;
 }
 
 /// Keys of API responses in the encrypted offline cache.
 abstract final class CacheKeys {
   static const portfolioSummary = 'portfolio_summary';
   static const activeSips = 'sips_active';
-  static String transactionsPage(int page, int pageSize) =>
-      'transactions_p${page}_s$pageSize';
+
+  /// One page of the list; filters are part of the key so a filtered page
+  /// never replaces the unfiltered one (TXN-05).
+  static String transactionsPage(
+    int page,
+    int pageSize, {
+    String? type,
+    String? status,
+  }) => 'transactions_p${page}_s${pageSize}_t${type ?? ''}_s${status ?? ''}';
+  static String transactionDetails(String transactionId) =>
+      'transaction_$transactionId';
 }
 
 /// HTTP status codes the app reacts to.
