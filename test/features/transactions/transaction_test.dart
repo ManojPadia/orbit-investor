@@ -1,0 +1,50 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit_investor/core/enums/api_enums.dart';
+import 'package:orbit_investor/features/transactions/domain/transaction.dart';
+
+void main() {
+  test('parses a page envelope and its rows', () {
+    final page = TransactionPage.fromJson({
+      'items': [
+        {
+          'transactionId': 'TXN1',
+          'schemeCode': 'S101',
+          'schemeName': 'Orbit Large Cap Fund',
+          'folioNumber': '1023456789',
+          'transactionType': 'SIP',
+          'transactionDate': '2026-11-15',
+          'amount': 5000.0,
+          'status': 'FAILED',
+        },
+        {
+          'transactionId': 'TXN2',
+          'schemeName': 'Orbit Gold Fund',
+          'transactionType': 'BONUS',
+          'transactionDate': '2026-11-14',
+          'amount': 1,
+          'status': 'REVERSED',
+        },
+      ],
+      'page': 1,
+      'pageSize': 5,
+      'totalItems': 23,
+      'hasMore': true,
+    });
+    expect(page.items, hasLength(2));
+    expect(page.items[0].type, TransactionType.sip);
+    expect(page.items[0].status, TransactionStatus.failed);
+    expect(page.items[0].date, DateTime(2026, 11, 15));
+    // Unknown enum values become "Other", never a crash.
+    expect(page.items[1].type, TransactionType.unknown);
+    expect(page.items[1].status, TransactionStatus.unknown);
+    expect(page.totalItems, 23);
+    expect(page.hasMore, isTrue);
+  });
+
+  test('a row without an id is rejected', () {
+    expect(
+      () => TransactionSummary.fromJson({'schemeName': 'x'}),
+      throwsFormatException,
+    );
+  });
+}

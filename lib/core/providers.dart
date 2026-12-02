@@ -15,6 +15,10 @@ import 'storage/secure_store.dart';
 /// App-wide infrastructure providers. Features depend on these, never on
 /// concrete classes, so tests can override any of them.
 
+/// The current time. A provider so date rules (e.g. "SIP due soon") are
+/// testable with a fixed clock.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 final secureStoreProvider = Provider<SecureStore>((ref) => FlutterSecureStore());
 
 /// Opened asynchronously in `main()` and injected with `overrideWithValue`.

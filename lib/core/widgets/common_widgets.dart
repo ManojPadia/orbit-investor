@@ -6,6 +6,35 @@ import '../enums/api_enums.dart';
 import '../format/formatters.dart';
 import '../theme/app_theme.dart';
 
+/// A small rounded label in [color] on a light tint of it: status badges,
+/// "Due soon" tags.
+class TagPill extends StatelessWidget {
+  const TagPill({super.key, required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xxs,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: AppOpacity.tint),
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
+      ),
+      child: Text(
+        text.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.badge.copyWith(color: color),
+      ),
+    );
+  }
+}
+
 /// Colour-coded transaction status pill (SUCCESSFUL / PENDING / FAILED).
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key});
@@ -20,20 +49,7 @@ class StatusBadge extends StatelessWidget {
       TransactionStatus.failed => AppColors.loss,
       TransactionStatus.unknown => AppColors.neutral,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: AppOpacity.tint),
-        borderRadius: BorderRadius.circular(AppRadius.xxl),
-      ),
-      child: Text(
-        status.label.toUpperCase(),
-        style: AppTextStyles.badge.copyWith(color: color),
-      ),
-    );
+    return TagPill(text: status.label, color: color);
   }
 }
 

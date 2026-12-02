@@ -31,6 +31,22 @@ abstract final class AppConstants {
 
   // Animation.
   static const skeletonPulseDuration = Duration(milliseconds: 900);
+
+  // Home dashboard (SCR-02).
+  /// HOM-12: Home shows the latest five transactions.
+  static const homeRecentTransactionCount = 5;
+
+  /// HOM-11: a SIP is "due soon" when its next instalment is at most this
+  /// many days away.
+  static const sipDueSoonDays = 7;
+}
+
+/// Keys of API responses in the encrypted offline cache.
+abstract final class CacheKeys {
+  static const portfolioSummary = 'portfolio_summary';
+  static const activeSips = 'sips_active';
+  static String transactionsPage(int page, int pageSize) =>
+      'transactions_p${page}_s$pageSize';
 }
 
 /// HTTP status codes the app reacts to.

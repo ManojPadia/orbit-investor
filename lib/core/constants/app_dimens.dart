@@ -42,6 +42,25 @@ abstract final class AppSizes {
 
   /// Content never gets wider than this (tablets, landscape keyboards).
   static const maxFormWidth = 440.0;
+
+  // Charts (HOM-03 / HOM-07).
+  static const chartHeight = 180.0;
+  static const chartLineWidth = 2.5;
+  static const chartLeftAxisReserved = 48.0;
+  static const chartBottomAxisReserved = 26.0;
+  static const chartDashLength = 4;
+  static const chartTouchDot = 4.0;
+  static const doughnutSize = 160.0;
+  static const doughnutHole = 44.0;
+  static const doughnutRing = 28.0;
+  static const legendDot = 10.0;
+
+  // Home dashboard.
+  static const quickActionCircle = 48.0;
+  static const sipCardWidth = 220.0;
+  static const transactionIconCircle = 40.0;
+  static const sheetHandleWidth = 36.0;
+  static const sheetHandleHeight = 4.0;
 }
 
 /// Font sizes for the few styles that are not one of Material 3's type-scale
@@ -64,4 +83,5 @@ abstract final class AppOpacity {
   static const tint = 0.12;
   static const border = 0.3;
   static const skeletonMin = 0.45;
+  static const chartFill = 0.22;
 }

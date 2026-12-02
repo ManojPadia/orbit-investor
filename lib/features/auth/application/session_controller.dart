@@ -72,6 +72,16 @@ class SessionController extends Notifier<AuthState> {
 final sessionControllerProvider =
     NotifierProvider<SessionController, AuthState>(SessionController.new);
 
+/// The current session, or null when signed out. Data providers watch it, so
+/// every login (even the same investor again) starts from fresh data and a
+/// different user never sees the previous user's.
+final currentSessionProvider = Provider<Session?>(
+  (ref) => switch (ref.watch(sessionControllerProvider)) {
+    Authenticated(:final session) => session,
+    Unauthenticated() => null,
+  },
+);
+
 /// The auth interceptor reads the session lazily (inside callbacks), so the
 /// Dio client and the session controller do not depend on each other at
 /// build time.

@@ -41,8 +41,10 @@ class AsyncValueView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return value.when(
-      // Keep showing data while a pull-to-refresh is in flight.
-      skipLoadingOnRefresh: true,
+      // Keep showing data while a pull-to-refresh is in flight, but show the
+      // loading state when retrying after an error: otherwise the old error
+      // stays on screen and Retry looks like it did nothing.
+      skipLoadingOnRefresh: value.hasValue,
       data: (d) => (isEmpty?.call(d) ?? false)
           ? (empty ?? const EmptyView(message: AppStrings.nothingToShow))
           : data(d),
@@ -77,6 +79,7 @@ class EmptyView extends StatelessWidget {
     required this.message,
     this.icon = Icons.inbox_outlined,
     this.actionLabel,
+    this.actionKey,
     this.onAction,
     this.compact = false,
   });
@@ -84,6 +87,7 @@ class EmptyView extends StatelessWidget {
   final String message;
   final IconData icon;
   final String? actionLabel;
+  final Key? actionKey;
   final VoidCallback? onAction;
   final bool compact;
 
@@ -101,7 +105,11 @@ class EmptyView extends StatelessWidget {
         ),
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: AppSpacing.lg),
-          OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          OutlinedButton(
+            key: actionKey,
+            onPressed: onAction,
+            child: Text(actionLabel!),
+          ),
         ],
       ],
     );

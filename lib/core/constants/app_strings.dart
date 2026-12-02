@@ -68,8 +68,68 @@ abstract final class AppStrings {
   // Home (SCR-02).
   static String greeting(String name) => 'Hello, $name';
   static const logout = 'Log out';
-  static const homePlaceholder = 'Home dashboard arrives in Phase 3';
-  static const viewAllTransactions = 'View all transactions';
+
+  // A · Portfolio summary (HOM-01..05).
+  static const portfolioSummaryTitle = 'Portfolio Summary';
+  static String asOn(String date) => 'As on $date';
+  static const currentValue = 'Current value';
+  static const invested = 'Invested';
+  static const returns = 'Returns';
+  static const viewPortfolio = 'View Portfolio';
+  static const showAmounts = 'Show amounts';
+  static const hideAmounts = 'Hide amounts';
+  static const maskedAmount = '₹ ••••••';
+  static String performanceCaption(String period) =>
+      'Current value vs amount invested · $period';
+  static const performanceUnavailable = 'Performance history is not available yet';
+  static const performanceChartSemantics =
+      'Chart of current value against amount invested over time';
+
+  // B · Quick actions (HOM-06).
+  static const quickActionsTitle = 'Quick Actions';
+  static const actionInvest = 'Invest';
+  static const actionRedeem = 'Redeem';
+  static const actionStartSip = 'Start SIP';
+  static const actionStatements = 'View Statements';
+  static String comingSoon(String action) => '$action is coming soon';
+
+  // C · Asset allocation (HOM-07 / HOM-08).
+  static const assetAllocationTitle = 'Asset Allocation';
+  static const allocationEmpty = 'No asset allocation to show yet';
+  static const allocationChartSemantics = 'Asset allocation doughnut chart';
+
+  // D · My SIPs (HOM-09..11).
+  static const sipsTitle = 'My SIPs';
+  static String sipsHeader(int count, String monthlyTotal) =>
+      'My SIPs ($count) · $monthlyTotal/month';
+  static const noActiveSips = 'You have no active SIPs';
+  static const openSipCalculator = 'Plan a SIP';
+  static const dueSoon = 'Due soon';
+  static String nextInstalmentOn(String date) => 'Next: $date';
+  static const sipDetailsTitle = 'SIP details';
+  static const sipId = 'SIP ID';
+  static const folio = 'Folio';
+  static const sipAmount = 'Instalment amount';
+  static const sipFrequency = 'Frequency';
+  static const sipNextInstalment = 'Next instalment';
+  static const sipStartDate = 'Start date';
+  static const sipEndDate = 'End date';
+  static const sipNoEndDate = 'Until cancelled';
+  static const sipInstalmentsPaid = 'Instalments paid';
+  static String instalmentsProgress(int paid, int? total) =>
+      total == null ? '$paid' : '$paid of $total';
+
+  // E · Recent transactions (HOM-12..14).
+  static const recentTransactionsTitle = 'Recent Transactions';
+  static const viewAll = 'View All';
+  static const noTransactions = 'No transactions yet';
+
+  /// Two short facts on one line: `SIP · 18 Nov 2026`.
+  static String dotSeparated(String first, String second) =>
+      '$first · $second';
+
+  /// One line of a chart tooltip: `Invested: ₹4,45,000.00`.
+  static String labelledValue(String label, String value) => '$label: $value';
 
   // Transactions (SCR-03 / SCR-04).
   static const transactionHistoryTitle = 'Transaction History';
@@ -91,6 +151,8 @@ abstract final class AppStrings {
   static const calculatorTitle = 'Calculator';
   static const calculatorPlaceholder =
       'SIP / lumpsum calculator arrives in Phase 6';
+  static const calculatorModeSip = 'SIP';
+  static const calculatorModeLumpsum = 'Lumpsum';
 
   // Enum display labels (API values → text; unknown values show [other]).
   static const txnPurchase = 'Purchase';

@@ -13,6 +13,10 @@ abstract final class AppColors {
   static const textPrimary = Color(0xFF14213D);
   static const textSecondary = Color(0xFF5B6478);
   static const divider = Color(0xFFE3E8F0);
+  static const surface = Color(0xFFFFFFFF);
+
+  /// Text and icons drawn on [navy] (chart tooltips).
+  static const onNavy = Color(0xFFFFFFFF);
 
   /// Chart colours: distinct per asset category; unknown ones use [neutral].
   static const equity = navy;

@@ -42,6 +42,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Scrolls Home to "View All" (Recent Transactions, below the fold) and
+  /// opens Transaction History.
+  Future<void> openHistory(WidgetTester tester) async {
+    final viewAll = find.byKey(AppKeys.homeViewTransactions);
+    await tester.scrollUntilVisible(
+      viewAll,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(AppKeys.homeList),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.tap(viewAll);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapTab(WidgetTester tester, AppTab target) async {
     await tester.tap(tab(target));
     await tester.pumpAndSettle();
@@ -81,8 +97,7 @@ void main() {
   testWidgets('NAV-02: the bar stays visible on sub-screens', (tester) async {
     await pumpSignedIn(tester);
 
-    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
-    await tester.pumpAndSettle();
+    await openHistory(tester);
     expect(find.byType(TransactionHistoryScreen), findsOneWidget);
     expect(bottomNav, findsOneWidget);
     expect(selectedIndex(tester), 0);
@@ -97,8 +112,7 @@ void main() {
   testWidgets('NAV-03: each tab keeps its own stack across switches', (tester) async {
     await pumpSignedIn(tester);
 
-    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
-    await tester.pumpAndSettle();
+    await openHistory(tester);
     await tapTab(tester, AppTab.portfolio);
     await tester.tap(find.byKey(AppKeys.portfolioOpenScheme));
     await tester.pumpAndSettle();
@@ -157,8 +171,7 @@ void main() {
 
   testWidgets('NAV-05: re-tapping the selected tab pops it to its root', (tester) async {
     await pumpSignedIn(tester);
-    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
-    await tester.pumpAndSettle();
+    await openHistory(tester);
     await tester.tap(find.byKey(AppKeys.transactionsOpenDetails));
     await tester.pumpAndSettle();
     expect(find.byType(TransactionDetailsScreen), findsOneWidget);

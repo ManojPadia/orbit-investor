@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
+import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_keys.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../core/widgets/placeholder_view.dart';
+import '../../../core/widgets/common_widgets.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/session.dart';
+import '../application/home_providers.dart';
+import 'widgets/allocation_section.dart';
+import 'widgets/quick_actions_section.dart';
+import 'widgets/recent_transactions_section.dart';
+import 'widgets/sips_section.dart';
+import 'widgets/summary_section.dart';
 
-/// SCR-02 Home tab root. Placeholder until Phase 3; already owns the logout
-/// action and the entry to Transaction History (a Home sub-screen, NAV-02).
+/// SCR-02 Home dashboard (Home tab root).
+///
+/// Each section is its own widget watching its own provider, so a section
+/// rebuilds alone and shows its own loading / error / empty state (HOM-15).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // HOM-15: start all three requests together on first build. The list
+    // below builds sections lazily, so without this a section below the fold
+    // would only start loading when scrolled into view. `listen` keeps them
+    // alive without rebuilding this whole screen on every change.
+    ref
+      ..listen(portfolioSummaryProvider, (_, _) {})
+      ..listen(activeSipsProvider, (_, _) {})
+      ..listen(recentTransactionsProvider, (_, _) {});
+
     final name = ref.watch(
       sessionControllerProvider.select(
         (auth) => auth is Authenticated ? auth.session.investor.name : '',
@@ -29,16 +45,48 @@ class HomeScreen extends ConsumerWidget {
             key: AppKeys.logout,
             tooltip: AppStrings.logout,
             icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(sessionControllerProvider.notifier).logout(),
+            onPressed: () =>
+                ref.read(sessionControllerProvider.notifier).logout(),
           ),
         ],
       ),
-      body: PlaceholderView(
-        message: AppStrings.homePlaceholder,
-        actionLabel: AppStrings.viewAllTransactions,
-        actionKey: AppKeys.homeViewTransactions,
-        onAction: () => context.go(Routes.transactions),
+      // HOM-16: pull-to-refresh reloads all three sections.
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(homeControllerProvider.notifier).refreshAll(),
+        child: ListView(
+          key: AppKeys.homeList,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          children: const [
+            _OfflineNotice(),
+            SummarySection(),
+            SizedBox(height: AppSpacing.xl),
+            QuickActionsSection(),
+            SizedBox(height: AppSpacing.xl),
+            AllocationSection(),
+            SizedBox(height: AppSpacing.xl),
+            SipsSection(),
+            SizedBox(height: AppSpacing.xl),
+            RecentTransactionsSection(),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// "Offline · showing saved data from …" when any section came from the
+/// encrypted cache.
+class _OfflineNotice extends ConsumerWidget {
+  const _OfflineNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final since = ref.watch(homeOfflineSinceProvider);
+    if (since == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: OfflineBanner(savedAt: since),
     );
   }
 }

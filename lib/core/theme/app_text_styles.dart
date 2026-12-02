@@ -54,6 +54,10 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// The most prominent number on a screen: Home's current value (HOM-01).
+  static final amountHero = _scale.headlineMedium!
+      .copyWith(fontWeight: _bold, color: AppColors.textPrimary);
+
   // Body.
   static final bodyLarge =
       _scale.bodyLarge!.copyWith(color: AppColors.textPrimary);
@@ -70,6 +74,16 @@ abstract final class AppTextStyles {
       _scale.bodySmall!.copyWith(color: AppColors.textPrimary);
   static final captionSecondary =
       _scale.bodySmall!.copyWith(color: AppColors.textSecondary);
+
+  /// Short label under an icon (quick-action tiles).
+  static final label =
+      _scale.labelMedium!.copyWith(color: AppColors.textPrimary);
+
+  // Charts.
+  static final chartAxis =
+      _scale.labelSmall!.copyWith(color: AppColors.textSecondary);
+  static final chartTooltip = _scale.labelMedium!
+      .copyWith(fontWeight: _semiBold, color: AppColors.onNavy);
 
   // Components.
   static const dialogTitle = TextStyle(
