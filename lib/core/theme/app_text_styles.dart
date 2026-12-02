@@ -19,9 +19,41 @@ abstract final class AppTextStyles {
   /// Order matters: the geometry styles have `inherit: false`, so they must
   /// be the receiver - merging them *into* the platform styles would replace
   /// those wholesale and drop the font family.
-  static final TextTheme _scale = Typography.englishLike2021.merge(
-    Typography.material2021(platform: defaultTargetPlatform).black,
+  ///
+  /// Every size is raised by 2 and kept even ([AppFontSizes.scaled]).
+  static final TextTheme _scale = _scaled(
+    Typography.englishLike2021.merge(
+      Typography.material2021(platform: defaultTargetPlatform).black,
+    ),
   );
+
+  /// Every role's size through [AppFontSizes.scaled] (+2, rounded to even).
+  static TextTheme _scaled(TextTheme t) {
+    TextStyle? grow(TextStyle? s) {
+      final size = s?.fontSize;
+      return size == null
+          ? s
+          : s!.copyWith(fontSize: AppFontSizes.scaled(size));
+    }
+
+    return t.copyWith(
+      displayLarge: grow(t.displayLarge),
+      displayMedium: grow(t.displayMedium),
+      displaySmall: grow(t.displaySmall),
+      headlineLarge: grow(t.headlineLarge),
+      headlineMedium: grow(t.headlineMedium),
+      headlineSmall: grow(t.headlineSmall),
+      titleLarge: grow(t.titleLarge),
+      titleMedium: grow(t.titleMedium),
+      titleSmall: grow(t.titleSmall),
+      bodyLarge: grow(t.bodyLarge),
+      bodyMedium: grow(t.bodyMedium),
+      bodySmall: grow(t.bodySmall),
+      labelLarge: grow(t.labelLarge),
+      labelMedium: grow(t.labelMedium),
+      labelSmall: grow(t.labelSmall),
+    );
+  }
 
   static const _medium = FontWeight.w500;
   static const _semiBold = FontWeight.w600;
@@ -128,13 +160,20 @@ abstract final class AppTextStyles {
 
   /// The theme's text roles, so Material widgets (inputs, chips, list tiles,
   /// dropdowns) render with the same styles as our own text.
-  static TextTheme textTheme(TextTheme base) => base.copyWith(
-        headlineSmall: base.headlineSmall?.merge(headline),
-        titleLarge: base.titleLarge?.merge(titleLarge),
-        titleMedium: base.titleMedium?.copyWith(color: AppColors.textPrimary),
-        titleSmall: base.titleSmall?.merge(titleSmall),
-        bodyLarge: base.bodyLarge?.merge(bodyLarge),
-        bodyMedium: base.bodyMedium?.merge(body),
-        bodySmall: base.bodySmall?.merge(caption),
-      );
+  /// Every role is raised by [AppFontSizes.typeScaleDelta] too, so
+  /// Material's own text (input fields, buttons, snackbars) grows with ours.
+  static TextTheme textTheme(TextTheme base) {
+    // `base` carries colours only (ThemeData adds sizes later), so take the
+    // already-raised sizes from [_scale] rather than applying a delta.
+    final grown = base.merge(_scale);
+    return grown.copyWith(
+      headlineSmall: grown.headlineSmall?.merge(headline),
+      titleLarge: grown.titleLarge?.merge(titleLarge),
+      titleMedium: grown.titleMedium?.copyWith(color: AppColors.textPrimary),
+      titleSmall: grown.titleSmall?.merge(titleSmall),
+      bodyLarge: grown.bodyLarge?.merge(bodyLarge),
+      bodyMedium: grown.bodyMedium?.merge(body),
+      bodySmall: grown.bodySmall?.merge(caption),
+    );
+  }
 }
