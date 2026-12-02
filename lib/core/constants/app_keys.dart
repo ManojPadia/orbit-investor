@@ -49,6 +49,21 @@ abstract final class AppKeys {
   // Calculator (SCR-07).
   /// The mode segment named [mode] (`CalculatorMode.name`).
   static Key calculatorMode(String mode) => ValueKey('calculator_mode_$mode');
+  static const calculatorList = Key('calculator_list');
+  static const calculatorAmount = Key('calculator_amount');
+  static const calculatorAnnualReturn = Key('calculator_annual_return');
+  static const calculatorYears = Key('calculator_years');
+  static const calculatorAmountSlider = Key('calculator_amount_slider');
+  static const calculatorAnnualReturnSlider = Key(
+    'calculator_annual_return_slider',
+  );
+  static const calculatorYearsSlider = Key('calculator_years_slider');
+  static const calculatorResults = Key('calculator_results');
+  static const calculatorResultsHidden = Key('calculator_results_hidden');
+  static const calculatorChart = Key('calculator_chart');
+  static const calculatorInvested = Key('calculator_invested');
+  static const calculatorReturns = Key('calculator_returns');
+  static const calculatorMaturity = Key('calculator_maturity');
 
   // Transaction history (SCR-03).
   static const transactionsList = Key('transactions_list');

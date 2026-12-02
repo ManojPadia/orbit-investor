@@ -25,6 +25,10 @@ abstract final class AppColors {
   static const debt = Color(0xFF2BB673);
   static const hybrid = Color(0xFFF2A93B);
 
+  /// Calculator doughnut (CAL-08): what you put in vs what it earned.
+  static const invested = navy;
+  static const returns = debt;
+
   /// A distinct colour per known asset category; anything unrecognised is
   /// neutral grey (HOM-07). Shared by the allocation chart and category tags.
   static Color forCategory(AssetCategory category) => switch (category) {

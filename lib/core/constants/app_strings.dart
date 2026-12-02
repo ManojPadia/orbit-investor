@@ -231,10 +231,47 @@ abstract final class AppStrings {
 
   // Calculator (SCR-07).
   static const calculatorTitle = 'Calculator';
-  static const calculatorPlaceholder =
-      'SIP / lumpsum calculator arrives in Phase 6';
   static const calculatorModeSip = 'SIP';
   static const calculatorModeLumpsum = 'Lumpsum';
+  static const calculatorAmountSip = 'Monthly investment';
+  static const calculatorAmountLumpsum = 'Total investment';
+  static const calculatorAnnualReturn = 'Expected return (p.a.)';
+  static const calculatorYears = 'Time period';
+  static const rupeePrefix = '₹ ';
+  static const percentSuffix = '%';
+  static const yearsSuffix = ' years';
+  static const calculatorResultsTitle = 'Estimated value';
+  static const calculatorInvested = 'Invested Amount';
+  static const calculatorReturns = 'Estimated Returns';
+  static const calculatorMaturity = 'Maturity Value';
+  static const calculatorChartSemantics =
+      'Doughnut chart of invested amount and estimated returns';
+  static const calculatorResultsHidden =
+      'Fix the highlighted fields to see your estimate.';
+
+  /// CAL-07: exact wording from the brief.
+  static const calculatorDisclaimer =
+      'Calculations are estimates for illustration only. '
+      'Mutual fund returns are not guaranteed.';
+
+  // Calculator validation (CAL-03). The range message follows the brief's
+  // example: "Enter an amount between ₹500 and ₹1,00,000".
+  static const amountRequired = 'Enter an amount';
+  static const amountNotWhole = 'Enter the amount in whole rupees';
+  static String amountOutOfRange(String min, String max) =>
+      'Enter an amount between $min and $max';
+  static const annualReturnRequired = 'Enter the expected return';
+  static const annualReturnNotNumber = 'Enter the return as a number, e.g. 12.5';
+  static const annualReturnTooPrecise =
+      'Use up to ${AppConstants.annualReturnMaxDecimals} decimal places';
+  static const annualReturnOutOfRange =
+      'Enter a return between ${AppConstants.annualReturnMin}% and '
+      '${AppConstants.annualReturnMax}%';
+  static const yearsRequired = 'Enter the number of years';
+  static const yearsNotWhole = 'Enter the duration in whole years';
+  static const yearsOutOfRange =
+      'Enter a duration between ${AppConstants.yearsMin} and '
+      '${AppConstants.yearsMax} years';
 
   // Enum display labels (API values → text; unknown values show [other]).
   static const txnPurchase = 'Purchase';

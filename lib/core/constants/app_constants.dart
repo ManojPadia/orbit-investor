@@ -43,6 +43,33 @@ abstract final class AppConstants {
   // Transaction history (SCR-03).
   /// TXN-02: the brief's suggested page size.
   static const transactionPageSize = 10;
+
+  // Returns calculator (SCR-07, CAL-02): ranges and defaults from the brief.
+  static const sipAmountMin = 500;
+  static const sipAmountMax = 100000;
+  static const sipAmountDefault = 10000;
+  static const lumpsumAmountMin = 1000;
+  static const lumpsumAmountMax = 10000000;
+  static const lumpsumAmountDefault = 100000;
+  static const annualReturnMin = 1;
+  static const annualReturnMax = 30;
+  static const annualReturnDefault = 12;
+  static const annualReturnMaxDecimals = 2;
+  static const yearsMin = 1;
+  static const yearsMax = 40;
+  static const yearsDefault = 10;
+
+  /// Slider steps (CAL-08); typed values may be anything in range.
+  static const sipAmountSliderStep = 500;
+  static const lumpsumAmountSliderStep = 1000;
+  static const annualReturnSliderStep = 0.5;
+
+  /// Hard caps on what the calculator fields accept at all. One character
+  /// longer than the largest valid value, so the user still sees the
+  /// out-of-range message instead of a field that stops accepting input.
+  static const amountInputCap = 9;
+  static const annualReturnInputCap = 6;
+  static const yearsInputCap = 3;
 }
 
 /// Keys of API responses in the encrypted offline cache.
