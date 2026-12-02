@@ -31,7 +31,7 @@ class MockResponse {
 /// without touching repositories.
 class MockBackend {
   MockBackend({required this._loadAsset, DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   final MockAssetLoader _loadAsset;
   final DateTime Function() _clock;
@@ -79,8 +79,8 @@ class MockBackend {
       ['transactions', final id] => _transactionDetails(id),
       ['sips', 'active'] => _activeSips(),
       _ => Future.value(
-          MockResponse.error(404, 'NOT_FOUND', 'Unknown endpoint.'),
-        ),
+        MockResponse.error(404, 'NOT_FOUND', 'Unknown endpoint.'),
+      ),
     };
   }
 
@@ -129,8 +129,13 @@ class MockBackend {
     if (header is! String || !header.startsWith('Bearer mock.')) return false;
     try {
       final payload = header.substring('Bearer mock.'.length);
-      final json = asJsonObject(jsonDecode(utf8.decode(base64Url.decode(payload))));
-      final exp = DateTime.fromMillisecondsSinceEpoch(json.integer('exp'), isUtc: true);
+      final json = asJsonObject(
+        jsonDecode(utf8.decode(base64Url.decode(payload))),
+      );
+      final exp = DateTime.fromMillisecondsSinceEpoch(
+        json.integer('exp'),
+        isUtc: true,
+      );
       return _clock().toUtc().isBefore(exp);
     } on Object {
       return false;
@@ -152,7 +157,10 @@ class MockBackend {
 
   Future<MockResponse> _holdings() async {
     final p = await _portfolio();
-    final holdings = p.list('holdings', (h) => Map<String, dynamic>.of(h)..remove('averageNav'));
+    final holdings = p.list(
+      'holdings',
+      (h) => Map<String, dynamic>.of(h)..remove('averageNav'),
+    );
     return MockResponse(200, {
       'asOnDate': p['asOnDate'],
       'summary': p['summary'],
@@ -234,7 +242,11 @@ class MockBackend {
   Future<MockResponse> _transactions(Map<String, dynamic> query) async {
     final page = int.tryParse('${query['page'] ?? 1}');
     final pageSize = int.tryParse('${query['pageSize'] ?? 10}');
-    if (page == null || page < 1 || pageSize == null || pageSize < 1 || pageSize > maxPageSize) {
+    if (page == null ||
+        page < 1 ||
+        pageSize == null ||
+        pageSize < 1 ||
+        pageSize > maxPageSize) {
       return MockResponse.error(
         400,
         'BAD_REQUEST',
@@ -245,7 +257,9 @@ class MockBackend {
     final status = query['status']?.toString();
 
     final filtered = (await _allTransactions())
-        .where((t) => type == null || type.isEmpty || t['transactionType'] == type)
+        .where(
+          (t) => type == null || type.isEmpty || t['transactionType'] == type,
+        )
         .where((t) => status == null || status.isEmpty || t['status'] == status)
         .toList();
 
