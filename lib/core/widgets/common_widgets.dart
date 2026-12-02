@@ -135,6 +135,26 @@ class SectionCard extends StatelessWidget {
   }
 }
 
+/// A small label above a value: the figures on summary and holding cards.
+class LabeledValue extends StatelessWidget {
+  const LabeledValue({super.key, required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.captionSecondary),
+        const SizedBox(height: AppSpacing.xxs),
+        child,
+      ],
+    );
+  }
+}
+
 /// A label/value row for details screens. Long values wrap; never clip.
 class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {super.key, this.valueStyle});

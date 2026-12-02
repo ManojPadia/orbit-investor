@@ -190,12 +190,44 @@ abstract final class AppStrings {
       '$type of $amount in $scheme on $date: $status.\n'
       'Transaction ID: $transactionId';
 
-  // Portfolio (SCR-05 / SCR-06).
+  // Portfolio (SCR-05, POR-01..05).
   static const portfolioTitle = 'Portfolio';
-  static const portfolioPlaceholder = 'Portfolio holdings arrive in Phase 5';
-  static const openScheme = 'Open a scheme';
+  static const schemes = 'Schemes';
+  static const folios = 'Folios';
+  static const noInvestments = "You don't have any investments yet";
+  static const sipActive = 'SIP active';
+  static const sortBy = 'Sort by';
+  static const sortByValue = 'Current value';
+  static const sortByReturns = 'Returns %';
+  static const sortByName = 'Scheme name';
+  static String sortedBy(String sort) => 'Sorted by $sort';
+  static const filterByCategory = 'Filter by category';
+  static const noHoldingsInCategory = 'No holdings in this category';
+  static const showAllCategories = 'Show all';
+  static String holdingSemantics(String scheme, String folio) =>
+      '$scheme, folio $folio. Opens scheme details.';
+
+  // Scheme details (SCR-06, SCH-01..04).
   static const schemeDetailsTitle = 'Scheme Details';
-  static const schemeDetailsPlaceholder = 'Scheme details arrive in Phase 5';
+  static const myHoldingSection = 'My holding';
+  static const fundInfoSection = 'Fund information';
+  static const activeSipSection = 'Active SIP';
+  static const navHistorySection = 'NAV history';
+  static const navHistoryChartSemantics = 'Line chart of the NAV over time';
+  static const averageNav = 'Average NAV';
+  static const currentNav = 'Current NAV';
+  static String navAsOf(String nav, String date) => '$nav (as on $date)';
+  static const investedAmount = 'Invested amount';
+  static const riskometer = 'Riskometer';
+  static String riskLabel(String level) => '$level risk';
+  static const benchmark = 'Benchmark';
+  static const fundManager = 'Fund manager';
+  static const expenseRatio = 'Expense ratio';
+  static const minSipAmount = 'Min. SIP amount';
+  static const minLumpsumAmount = 'Min. lumpsum amount';
+  static const schemeNotFound = 'Scheme not found';
+  static const schemeNotFoundMessage =
+      'This scheme is not held in your portfolio.';
 
   // Calculator (SCR-07).
   static const calculatorTitle = 'Calculator';

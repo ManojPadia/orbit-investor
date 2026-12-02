@@ -79,4 +79,60 @@ void main() {
     );
     expect(repo.fetchSummary(), throwsA(isA<InvalidResponseException>()));
   });
+
+  group('holdings and scheme details', () {
+    final holdingsJson = {
+      'asOnDate': '2026-11-20',
+      'summary': {
+        'currentValue': 10.0,
+        'investedAmount': 8.0,
+        'returns': 2.0,
+        'absoluteReturnPercent': 25.0,
+        'schemeCount': 1,
+        'folioCount': 1,
+      },
+      'holdings': [
+        {
+          'schemeCode': 'S101',
+          'schemeName': 'Orbit Large Cap Fund',
+          'category': 'EQUITY',
+          'folioNumber': '1023456789',
+          'investedAmount': 8.0,
+          'currentValue': 10.0,
+          'returns': 2.0,
+          'absoluteReturnPercent': 25.0,
+        },
+      ],
+    };
+
+    test('holdings are parsed and cached', () async {
+      adapter.onGet(ApiEndpoints.holdings, (s) => s.reply(200, holdingsJson));
+      final r = await repo.fetchHoldings();
+      expect(r.data.holdings.single.schemeCode, 'S101');
+      expect(cache.entries[CacheKeys.holdings], isNotNull);
+    });
+
+    test('holdings fall back to the cache when offline-ish', () async {
+      adapter.onGet(ApiEndpoints.holdings, (s) => s.reply(200, holdingsJson));
+      await repo.fetchHoldings();
+      adapter.onGet(ApiEndpoints.holdings, (s) => s.reply(500, {}));
+      final r = await repo.fetchHoldings();
+      expect(r.isFromCache, isTrue);
+    });
+
+    test('SCH-01: the folio is sent as the brief\'s query parameter', () async {
+      adapter.onGet(
+        ApiEndpoints.scheme('S101'),
+        (s) => s.reply(404, {
+          'error': {'code': 'SCHEME_NOT_FOUND', 'message': 'x'},
+        }),
+        queryParameters: {'folio': '999'},
+      );
+      // SCH-04: not held in that folio.
+      await expectLater(
+        repo.fetchScheme(schemeCode: 'S101', folioNumber: '999'),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+  });
 }

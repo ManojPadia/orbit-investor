@@ -176,6 +176,57 @@ class ErrorView extends StatelessWidget {
   }
 }
 
+/// A record that does not exist (TXD-05, SCH-04): retrying cannot help, so
+/// this offers a way back instead of Retry.
+class NotFoundView extends StatelessWidget {
+  const NotFoundView({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.onBack,
+    this.backKey,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback onBack;
+  final Key? backKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.huge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.search_off,
+              size: AppSizes.iconXl,
+              color: AppColors.neutral,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(title, textAlign: TextAlign.center, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySecondary,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            FilledButton.icon(
+              key: backKey,
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+              label: const Text(AppStrings.goBack),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A pulsing placeholder used as a skeleton while a section loads.
 class SkeletonBlock extends StatefulWidget {
   const SkeletonBlock({super.key, this.height = AppSizes.skeletonHeight, this.lines = 1});

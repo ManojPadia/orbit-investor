@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:orbit_investor/core/enums/api_enums.dart';
 import 'package:orbit_investor/core/network/cached_fetch.dart';
 import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
+import 'package:orbit_investor/features/portfolio/domain/holding.dart';
 import 'package:orbit_investor/features/portfolio/domain/portfolio_summary.dart';
+import 'package:orbit_investor/features/portfolio/domain/scheme_details.dart';
 import 'package:orbit_investor/features/sips/data/sip_repository.dart';
 import 'package:orbit_investor/features/sips/domain/sip.dart';
 import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
@@ -24,16 +26,75 @@ class Script<T> {
 }
 
 class FakePortfolioRepository implements PortfolioRepository {
-  FakePortfolioRepository(this.script);
+  FakePortfolioRepository(this.script, {this.holdingsScript, this.schemeScript});
   Script<PortfolioSummary> script;
+  Script<Holdings>? holdingsScript;
+  Script<SchemeDetails>? schemeScript;
   int calls = 0;
+  int holdingsCalls = 0;
+
+  /// Every `fetchScheme` request, as `(schemeCode, folioNumber)`.
+  final List<(String, String)> schemeRequests = [];
 
   @override
   Future<Fetched<PortfolioSummary>> fetchSummary() {
     calls++;
     return script._next();
   }
+
+  @override
+  Future<Fetched<Holdings>> fetchHoldings() {
+    holdingsCalls++;
+    return (holdingsScript ?? Script.data(sampleHoldings()))._next();
+  }
+
+  @override
+  Future<Fetched<SchemeDetails>> fetchScheme({
+    required String schemeCode,
+    required String folioNumber,
+  }) {
+    schemeRequests.add((schemeCode, folioNumber));
+    final script = schemeScript;
+    if (script == null) throw StateError('No scheme script');
+    return script._next();
+  }
 }
+
+Holding sampleHolding({
+  String code = 'S101',
+  String name = 'Orbit Large Cap Fund',
+  String folio = '1023456789',
+  AssetCategory category = AssetCategory.equity,
+  double current = 1000,
+  double returnPercent = 10,
+}) => Holding(
+  schemeCode: code,
+  schemeName: name,
+  category: category,
+  subCategory: '',
+  folioNumber: folio,
+  units: 1,
+  currentNav: 1,
+  navDate: DateTime(2026, 11, 20),
+  investedAmount: 900,
+  currentValue: current,
+  returns: 100,
+  absoluteReturnPercent: returnPercent,
+  hasActiveSip: false,
+);
+
+Holdings sampleHoldings({List<Holding>? holdings}) => Holdings(
+  asOnDate: DateTime(2026, 11, 20),
+  totals: const PortfolioTotals(
+    currentValue: 1000,
+    investedAmount: 900,
+    returns: 100,
+    absoluteReturnPercent: 11.11,
+    schemeCount: 1,
+    folioCount: 1,
+  ),
+  holdings: holdings ?? [sampleHolding()],
+);
 
 class FakeSipRepository implements SipRepository {
   FakeSipRepository(this.script);

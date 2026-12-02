@@ -80,7 +80,7 @@ class _SummaryBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _Figure(
+              child: LabeledValue(
                 label: AppStrings.invested,
                 child: Text(
                   _amount(summary.investedAmount),
@@ -90,7 +90,7 @@ class _SummaryBody extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.lg),
             Expanded(
-              child: _Figure(
+              child: LabeledValue(
                 label: AppStrings.returns,
                 // HOM-02: signed, green when >= 0, red when negative.
                 child: masked
@@ -134,26 +134,6 @@ class _SummaryBody extends StatelessWidget {
             label: const Text(AppStrings.viewPortfolio),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// A small label above a value.
-class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.captionSecondary),
-        const SizedBox(height: AppSpacing.xxs),
-        child,
       ],
     );
   }

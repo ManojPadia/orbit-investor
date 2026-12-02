@@ -437,41 +437,12 @@ class _NotFoundView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.huge),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.search_off,
-              size: AppSizes.iconXl,
-              color: AppColors.neutral,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              AppStrings.transactionNotFound,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.title,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              AppStrings.transactionNotFoundMessage,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySecondary,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            FilledButton.icon(
-              key: AppKeys.transactionNotFoundBack,
-              onPressed: () => context.canPop()
-                  ? context.pop()
-                  : context.go(Routes.transactions),
-              icon: const Icon(Icons.arrow_back),
-              label: const Text(AppStrings.goBack),
-            ),
-          ],
-        ),
-      ),
+    return NotFoundView(
+      title: AppStrings.transactionNotFound,
+      message: AppStrings.transactionNotFoundMessage,
+      backKey: AppKeys.transactionNotFoundBack,
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(Routes.transactions),
     );
   }
 }

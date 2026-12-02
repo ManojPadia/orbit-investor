@@ -44,6 +44,9 @@ abstract final class Fmt {
   /// NAV with 4 decimals: `102.4567`.
   static String nav(double value) => value.toStringAsFixed(4);
 
+  /// NAV on a chart axis, where 4 decimals would not fit: `102.5`.
+  static String navAxis(double value) => value.toStringAsFixed(1);
+
   /// Units with 3 decimals: `1,785.432`.
   static String units(double value) =>
       NumberFormat('#,##,##0.000', 'en_IN').format(value);

@@ -71,6 +71,25 @@ abstract final class AppKeys {
   static const transactionStatusTimeline = Key('transaction_status_timeline');
   static const transactionNotFoundBack = Key('transaction_not_found_back');
 
-  // Portfolio (SCR-05 / SCR-06).
-  static const portfolioOpenScheme = Key('portfolio_open_scheme');
+  // Portfolio (SCR-05).
+  static const portfolioList = Key('portfolio_list');
+  static const portfolioTotals = Key('portfolio_totals');
+  static const portfolioSortMenu = Key('portfolio_sort_menu');
+  static const portfolioClearFilter = Key('portfolio_clear_filter');
+
+  /// The holding card for [schemeCode] in [folioNumber] (POR-02).
+  static Key holdingCard(String schemeCode, String folioNumber) =>
+      ValueKey('holding_card_${schemeCode}_$folioNumber');
+
+  /// The sort option named [sort] (`HoldingSort.name`).
+  static Key holdingSort(String sort) => ValueKey('holding_sort_$sort');
+
+  /// The category chip for [value] (`AssetCategory.name`, or `all`).
+  static Key categoryFilter(String value) => ValueKey('category_filter_$value');
+
+  // Scheme details (SCR-06).
+  static const schemeDetailsBody = Key('scheme_details_body');
+  static const schemeActiveSip = Key('scheme_active_sip');
+  static const schemeNavChart = Key('scheme_nav_chart');
+  static const schemeNotFoundBack = Key('scheme_not_found_back');
 }

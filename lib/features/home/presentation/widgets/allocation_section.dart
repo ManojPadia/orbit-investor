@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/enums/api_enums.dart';
 import '../../../../core/format/formatters.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
@@ -42,15 +41,6 @@ class AllocationSection extends ConsumerWidget {
   }
 }
 
-/// A distinct colour per known category; anything unrecognised is neutral
-/// grey and keeps the API's label (HOM-07).
-Color _colorFor(AssetCategory category) => switch (category) {
-  AssetCategory.equity => AppColors.equity,
-  AssetCategory.debt => AppColors.debt,
-  AssetCategory.hybrid => AppColors.hybrid,
-  AssetCategory.unknown => AppColors.neutral,
-};
-
 class _AllocationBody extends StatelessWidget {
   const _AllocationBody(this.slices);
 
@@ -74,7 +64,7 @@ class _AllocationBody extends StatelessWidget {
                   for (final s in slices)
                     PieChartSectionData(
                       value: s.percentage,
-                      color: _colorFor(s.category),
+                      color: AppColors.forCategory(s.category),
                       radius: AppSizes.doughnutRing,
                       showTitle: false,
                     ),
@@ -106,7 +96,7 @@ class _LegendRow extends StatelessWidget {
             width: AppSizes.legendDot,
             height: AppSizes.legendDot,
             decoration: BoxDecoration(
-              color: _colorFor(slice.category),
+              color: AppColors.forCategory(slice.category),
               shape: BoxShape.circle,
             ),
           ),

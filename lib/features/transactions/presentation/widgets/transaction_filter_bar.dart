@@ -5,6 +5,7 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/choice_chip_row.dart';
 import '../../application/transaction_history_controller.dart';
 import '../../domain/transaction_filter.dart';
 
@@ -28,17 +29,17 @@ class TransactionFilterBar extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ChipRow(
+            ChoiceChipRow(
               semanticsLabel: AppStrings.filterByType,
               chips: [
-                _FilterChipData(
+                ChoiceChipData(
                   key: AppKeys.typeFilter(_allKey),
                   label: AppStrings.filterAll,
                   selected: filter.type == null,
                   onSelected: () => controller.setType(null),
                 ),
                 for (final type in TransactionFilter.typeOptions)
-                  _FilterChipData(
+                  ChoiceChipData(
                     key: AppKeys.typeFilter(type.name),
                     label: type.label,
                     selected: filter.type == type,
@@ -47,17 +48,17 @@ class TransactionFilterBar extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            _ChipRow(
+            ChoiceChipRow(
               semanticsLabel: AppStrings.filterByStatus,
               chips: [
-                _FilterChipData(
+                ChoiceChipData(
                   key: AppKeys.statusFilter(_allKey),
                   label: AppStrings.filterAll,
                   selected: filter.status == null,
                   onSelected: () => controller.setStatus(null),
                 ),
                 for (final status in TransactionFilter.statusOptions)
-                  _FilterChipData(
+                  ChoiceChipData(
                     key: AppKeys.statusFilter(status.name),
                     label: status.label,
                     selected: filter.status == status,
@@ -65,61 +66,6 @@ class TransactionFilterBar extends ConsumerWidget {
                   ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterChipData {
-  const _FilterChipData({
-    required this.key,
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final Key key;
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-}
-
-class _ChipRow extends StatelessWidget {
-  const _ChipRow({required this.semanticsLabel, required this.chips});
-
-  final String semanticsLabel;
-  final List<_FilterChipData> chips;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticsLabel,
-      container: true,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        child: Row(
-          children: [
-            for (final chip in chips)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: ChoiceChip(
-                  key: chip.key,
-                  label: Text(chip.label),
-                  // Per chip, not in the theme: a state-resolved theme label
-                  // style is not applied to unselected M3 chips.
-                  labelStyle: chip.selected
-                      ? AppTextStyles.chipSelected
-                      : AppTextStyles.chip,
-                  selected: chip.selected,
-                  showCheckmark: false,
-                  // Tapping the selected chip again keeps it selected: "All"
-                  // is how a filter is cleared.
-                  onSelected: (_) => chip.selected ? null : chip.onSelected(),
-                ),
-              ),
           ],
         ),
       ),

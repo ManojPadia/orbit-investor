@@ -49,6 +49,9 @@ abstract final class AppConstants {
 abstract final class CacheKeys {
   static const portfolioSummary = 'portfolio_summary';
   static const activeSips = 'sips_active';
+  static const holdings = 'portfolio_holdings';
+  static String scheme(String schemeCode, String folioNumber) =>
+      'scheme_${schemeCode}_$folioNumber';
 
   /// One page of the list; filters are part of the key so a filtered page
   /// never replaces the unfiltered one (TXN-05).

@@ -96,6 +96,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'schemes/:schemeCode',
                     builder: (context, state) => SchemeDetailsScreen(
                       schemeCode: state.pathParameters['schemeCode']!,
+                      // POR-03: the tapped holding's folio. Kept out of the
+                      // URL; absent on a deep link, when the first folio
+                      // holding the scheme is used.
+                      folioNumber: switch (state.extra) {
+                        final String folio => folio,
+                        _ => null,
+                      },
                     ),
                   ),
                 ],

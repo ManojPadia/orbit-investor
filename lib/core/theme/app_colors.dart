@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import '../enums/api_enums.dart';
+
 /// Brand palette (suggested in the brief).
 abstract final class AppColors {
   static const navy = Color(0xFF0F388B);
@@ -22,6 +24,15 @@ abstract final class AppColors {
   static const equity = navy;
   static const debt = Color(0xFF2BB673);
   static const hybrid = Color(0xFFF2A93B);
+
+  /// A distinct colour per known asset category; anything unrecognised is
+  /// neutral grey (HOM-07). Shared by the allocation chart and category tags.
+  static Color forCategory(AssetCategory category) => switch (category) {
+    AssetCategory.equity => equity,
+    AssetCategory.debt => debt,
+    AssetCategory.hybrid => hybrid,
+    AssetCategory.unknown => neutral,
+  };
 
   /// Colour for a signed amount: green when >= 0, red when negative (HOM-02).
   static Color forChange(double value) => value < 0 ? loss : gain;

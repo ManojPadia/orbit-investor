@@ -9,6 +9,7 @@ import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
 import 'package:orbit_investor/features/home/presentation/home_screen.dart';
 import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
+import 'package:orbit_investor/features/portfolio/presentation/widgets/holding_card.dart';
 import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
@@ -56,6 +57,15 @@ void main() {
       ).first,
     );
     await tester.tap(viewAll);
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens Scheme Details from the first holding on the Portfolio tab.
+  Future<void> openFirstScheme(WidgetTester tester) async {
+    final first = find.byType(HoldingCard).first;
+    await tester.ensureVisible(first);
+    await tester.pumpAndSettle();
+    await tester.tap(first);
     await tester.pumpAndSettle();
   }
 
@@ -125,8 +135,7 @@ void main() {
 
     await openHistory(tester);
     await tapTab(tester, AppTab.portfolio);
-    await tester.tap(find.byKey(AppKeys.portfolioOpenScheme));
-    await tester.pumpAndSettle();
+    await openFirstScheme(tester);
     expect(find.text(AppStrings.schemeDetailsTitle), findsOneWidget);
 
     await tapTab(tester, AppTab.home);
@@ -140,8 +149,7 @@ void main() {
   testWidgets('NAV-04: Back pops within the current tab first', (tester) async {
     await pumpSignedIn(tester);
     await tapTab(tester, AppTab.portfolio);
-    await tester.tap(find.byKey(AppKeys.portfolioOpenScheme));
-    await tester.pumpAndSettle();
+    await openFirstScheme(tester);
 
     await pressSystemBack(tester);
     expect(find.byType(PortfolioScreen), findsOneWidget);
