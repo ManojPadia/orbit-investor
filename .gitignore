@@ -44,3 +44,6 @@ graft/
 ROADMAP.md
 CLAUDE.md
 INTERVIEW_GUIDE.md
+
+# Generated code (json_serializable): run `dart run build_runner build`
+*.g.dart

@@ -1,9 +1,10 @@
-/// Safe, typed reads from decoded JSON.
+/// Safe, typed reads from raw decoded JSON.
 ///
-/// Every model's `fromJson` goes through these helpers. A missing or wrongly
-/// typed required field throws a [FormatException] naming the field (never its
-/// value, which may be sensitive); the repository maps that to
-/// `InvalidResponseException`. Nullable fields return `null` instead.
+/// API models do not use these: they parse with generated `json_serializable`
+/// code. These helpers are for code that handles raw maps without a model
+/// (the mock backend). A missing or wrongly typed required field throws a
+/// [FormatException] naming the field (never its value, which may be
+/// sensitive). Nullable fields return `null` instead.
 extension JsonReader on Map<String, dynamic> {
   Never _invalid(String key) => throw FormatException('Invalid field: $key');
 

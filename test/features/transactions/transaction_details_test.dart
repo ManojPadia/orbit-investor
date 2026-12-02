@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:orbit_investor/core/enums/api_enums.dart';
 import 'package:orbit_investor/features/transactions/domain/transaction_details.dart';
 
@@ -137,7 +138,7 @@ void main() {
   test('a wrongly typed required field throws FormatException', () {
     expect(
       () => TransactionDetails.fromJson(_json(overrides: {'amount': 'lots'})),
-      throwsFormatException,
+      throwsA(isA<CheckedFromJsonException>()),
     );
   });
 

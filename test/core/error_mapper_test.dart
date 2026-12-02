@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:orbit_investor/core/network/api_exception.dart';
 import 'package:orbit_investor/core/network/error_mapper.dart';
 
@@ -12,8 +13,10 @@ DioException _status(int code, [Object? body]) {
   );
 }
 
-DioException _type(DioExceptionType type) =>
-    DioException(requestOptions: RequestOptions(path: '/x'), type: type);
+DioException _type(DioExceptionType type) => DioException(
+  requestOptions: RequestOptions(path: '/x'),
+  type: type,
+);
 
 void main() {
   test('timeouts map to TimeoutException', () {
@@ -27,8 +30,10 @@ void main() {
   });
 
   test('connection errors map to NoInternetException', () {
-    expect(mapError(_type(DioExceptionType.connectionError)),
-        isA<NoInternetException>());
+    expect(
+      mapError(_type(DioExceptionType.connectionError)),
+      isA<NoInternetException>(),
+    );
   });
 
   test('HTTP statuses map to typed errors', () {
@@ -48,8 +53,14 @@ void main() {
   });
 
   test('parsing failures map to InvalidResponseException', () {
-    expect(mapError(const FormatException('bad')),
-        isA<InvalidResponseException>());
+    expect(
+      mapError(const FormatException('bad')),
+      isA<InvalidResponseException>(),
+    );
+    expect(
+      mapError(CheckedFromJsonException({}, 'amount', 'Model', null)),
+      isA<InvalidResponseException>(),
+    );
   });
 
   test('user messages never contain raw exception text', () {

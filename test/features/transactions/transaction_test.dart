@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:orbit_investor/core/enums/api_enums.dart';
 import 'package:orbit_investor/features/transactions/domain/transaction.dart';
 
@@ -44,7 +45,7 @@ void main() {
   test('a row without an id is rejected', () {
     expect(
       () => TransactionSummary.fromJson({'schemeName': 'x'}),
-      throwsFormatException,
+      throwsA(isA<CheckedFromJsonException>()),
     );
   });
 }

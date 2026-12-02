@@ -18,6 +18,7 @@ dependencies:
   hive_ce: ^2.24.0
   hive_ce_flutter: ^2.6.0
   intl: ^0.20.3
+  json_annotation: ^4.12.0
   share_plus: ^13.3.1
 
 dev_dependencies:
@@ -26,6 +27,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
   http_mock_adapter: ^0.6.1
+  json_serializable: ^6.15.2
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true

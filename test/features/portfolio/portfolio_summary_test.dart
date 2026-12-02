@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:orbit_investor/core/enums/api_enums.dart';
 import 'package:orbit_investor/features/portfolio/domain/portfolio_summary.dart';
 
@@ -96,6 +97,9 @@ void main() {
 
   test('a wrongly typed required field throws FormatException', () {
     final json = _json()..['portfolioSummary'] = {'currentValue': 'abc'};
-    expect(() => PortfolioSummary.fromJson(json), throwsFormatException);
+    expect(
+      () => PortfolioSummary.fromJson(json),
+      throwsA(isA<CheckedFromJsonException>()),
+    );
   });
 }

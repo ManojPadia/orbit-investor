@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 import '../constants/app_constants.dart';
 import 'api_exception.dart';
@@ -10,8 +11,11 @@ ApiException mapError(Object error) {
   if (error is ApiException) return error;
   if (error is DioException) return _mapDio(error);
   if (error is SocketException) return const NoInternetException();
-  // Safe-parsing helpers throw FormatException; a bad cast is a TypeError.
-  if (error is FormatException || error is TypeError) {
+  // Generated `fromJson` (checked mode) throws CheckedFromJsonException; a
+  // bad date is a FormatException and any other bad cast a TypeError.
+  if (error is CheckedFromJsonException ||
+      error is FormatException ||
+      error is TypeError) {
     return const InvalidResponseException();
   }
   return const UnknownApiException();
@@ -46,7 +50,9 @@ ApiException _mapStatus(Response<dynamic>? response) {
   final status = response?.statusCode ?? 0;
   final code = _errorCode(response?.data);
   if (code == 'INVALID_CREDENTIALS') return const InvalidCredentialsException();
-  if (status == HttpStatusCode.unauthorized) return const UnauthorizedException();
+  if (status == HttpStatusCode.unauthorized) {
+    return const UnauthorizedException();
+  }
   if (status == HttpStatusCode.notFound) return const NotFoundException();
   if (status >= HttpStatusCode.serverErrorMin) return ServerException(status);
   return const UnknownApiException();
