@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 
 /// SCR-06 Scheme Details, pushed on the Portfolio tab's stack. Placeholder
@@ -12,8 +13,10 @@ class SchemeDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scheme Details')),
-      body: const PlaceholderView(message: 'Scheme details arrive in Phase 5'),
+      appBar: AppBar(title: const Text(AppStrings.schemeDetailsTitle)),
+      body: const PlaceholderView(
+        message: AppStrings.schemeDetailsPlaceholder,
+      ),
     );
   }
 }

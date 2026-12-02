@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception.dart';
 
@@ -45,7 +46,7 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response?.statusCode == 401 && !_isLogin(err.requestOptions)) {
+    if (err.response?.statusCode == HttpStatusCode.unauthorized && !_isLogin(err.requestOptions)) {
       _onSessionExpired();
     }
     handler.next(err);

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_dimens.dart';
+import '../../../core/constants/app_keys.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/dev/dev_settings_sheet.dart';
 import '../../../core/theme/app_theme.dart';
 import '../application/login_controller.dart';
@@ -59,7 +63,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       Authenticated() => false,
     };
     final busy = state.isSubmitting;
-    final text = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -69,9 +72,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             // LGN-08: the form scrolls instead of overflowing when the
             // keyboard is open.
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxxl,
+              vertical: AppSpacing.huge,
+            ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
               child: AutofillGroup(
                 child: Form(
                   key: _formKey,
@@ -82,21 +88,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const _Brand(),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: AppSpacing.huge),
                       Text(
-                        'Welcome back',
-                        style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        AppStrings.loginTitle,
+                        style: AppTextStyles.headline,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Log in to track your mutual fund investments.',
-                        style: text.bodyMedium
-                            ?.copyWith(color: AppColors.textSecondary),
+                        AppStrings.loginSubtitle,
+                        style: AppTextStyles.bodySecondary,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.xxxl),
                       if (state.errorMessage != null)
                         _Banner(
                           message: state.errorMessage!,
@@ -104,16 +106,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         )
                       else if (sessionExpired)
                         const _Banner(
-                          message:
-                              'Your session has expired. Please log in again.',
+                          message: AppStrings.errorSessionExpired,
                           isError: false,
                         ),
                       TextFormField(
-                        key: const Key('login_username'),
+                        key: AppKeys.loginUsername,
                         controller: _username,
                         enabled: !busy,
                         decoration: const InputDecoration(
-                          labelText: 'Username',
+                          labelText: AppStrings.usernameLabel,
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                         keyboardType: TextInputType.text,
@@ -123,15 +124,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         autofillHints: const [AutofillHints.username],
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(
-                            LoginValidators.usernameInputCap,
+                            AppConstants.usernameInputCap,
                           ),
                         ],
                         validator: LoginValidators.username,
                         onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.xl),
                       TextFormField(
-                        key: const Key('login_password'),
+                        key: AppKeys.loginPassword,
                         controller: _password,
                         focusNode: _passwordFocus,
                         enabled: !busy,
@@ -143,17 +144,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         autofillHints: const [AutofillHints.password],
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(
-                            LoginValidators.passwordInputCap,
+                            AppConstants.passwordInputCap,
                           ),
                         ],
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: AppStrings.passwordLabel,
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            key: const Key('login_toggle_password'),
+                            key: AppKeys.loginTogglePassword,
                             tooltip: state.obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
+                                ? AppStrings.showPassword
+                                : AppStrings.hidePassword,
                             icon: Icon(
                               state.obscurePassword
                                   ? Icons.visibility_outlined
@@ -167,30 +168,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         validator: LoginValidators.password,
                         onFieldSubmitted: (_) => _submit(),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.xxxl),
                       FilledButton(
-                        key: const Key('login_submit'),
+                        key: AppKeys.loginSubmit,
                         onPressed: busy ? null : _submit,
                         child: busy
                             ? const SizedBox(
-                                height: 22,
-                                width: 22,
+                                height: AppSizes.inlineSpinner,
+                                width: AppSizes.inlineSpinner,
                                 child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
+                                  strokeWidth: AppSizes.inlineSpinnerStroke,
                                   color: Colors.white,
-                                  semanticsLabel: 'Logging in',
+                                  semanticsLabel: AppStrings.loggingIn,
                                 ),
                               )
-                            : const Text('Log in'),
+                            : const Text(AppStrings.loginButton),
                       ),
                       if (devToolsEnabled) ...[
-                        const SizedBox(height: 24),
+                        const SizedBox(height: AppSpacing.xxxl),
                         Text(
-                          'Demo: demo.investor / Demo@1234\n'
-                          'Long-press the logo for developer settings.',
+                          AppStrings.loginDemoHint,
                           textAlign: TextAlign.center,
-                          style: text.bodySmall
-                              ?.copyWith(color: AppColors.textSecondary),
+                          style: AppTextStyles.captionSecondary,
                         ),
                       ],
                     ],
@@ -215,35 +214,29 @@ class _Brand extends StatelessWidget {
         GestureDetector(
           onLongPress: () => showDevSettings(context),
           child: Container(
-            width: 48,
-            height: 48,
+            width: AppSizes.brandLogo,
+            height: AppSizes.brandLogo,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [AppColors.navy, AppColors.blue],
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: const Icon(Icons.trending_up, color: Colors.white),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.lg),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Orbit Mutual Fund',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                    ),
+                AppStrings.brandName,
+                style: AppTextStyles.brand,
               ),
               Text(
-                'Investor',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: AppColors.textSecondary),
+                AppStrings.brandTagline,
+                style: AppTextStyles.captionSecondary,
               ),
             ],
           ),
@@ -263,13 +256,13 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isError ? AppColors.loss : AppColors.blue;
     return Container(
-      key: const Key('login_banner'),
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
+      key: AppKeys.loginBanner,
+      margin: const EdgeInsets.only(bottom: AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        color: color.withValues(alpha: AppOpacity.subtleTint),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: color.withValues(alpha: AppOpacity.border)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,13 +270,16 @@ class _Banner extends StatelessWidget {
           Icon(
             isError ? Icons.error_outline : Icons.info_outline,
             color: color,
-            size: 20,
+            size: AppSizes.iconMd,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Semantics(
               liveRegion: true,
-              child: Text(message, style: TextStyle(color: color)),
+              child: Text(
+                message,
+                style: AppTextStyles.body.copyWith(color: color),
+              ),
             ),
           ),
         ],

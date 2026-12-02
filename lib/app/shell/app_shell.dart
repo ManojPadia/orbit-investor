@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/app_keys.dart';
+import '../../core/constants/app_strings.dart';
 import 'back_policy.dart';
 import 'exit_confirm_dialog.dart';
 
@@ -14,9 +16,9 @@ final appExitProvider = Provider<Future<void> Function()>(
 
 /// A bottom-bar destination (NAV-01). Order here is the order on screen.
 enum AppTab {
-  home('Home', Icons.home_outlined, Icons.home),
-  portfolio('Portfolio', Icons.pie_chart_outline, Icons.pie_chart),
-  calculator('Calculator', Icons.calculate_outlined, Icons.calculate);
+  home(AppStrings.tabHome, Icons.home_outlined, Icons.home),
+  portfolio(AppStrings.tabPortfolio, Icons.pie_chart_outline, Icons.pie_chart),
+  calculator(AppStrings.tabCalculator, Icons.calculate_outlined, Icons.calculate);
 
   const AppTab(this.label, this.icon, this.selectedIcon);
 
@@ -64,13 +66,13 @@ class AppShell extends ConsumerWidget {
       child: Scaffold(
         body: navigationShell,
         bottomNavigationBar: NavigationBar(
-          key: const Key('bottom_nav'),
+          key: AppKeys.bottomNav,
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: _onTabSelected,
           destinations: [
             for (final tab in AppTab.values)
               NavigationDestination(
-                key: Key('tab_${tab.name}'),
+                key: AppKeys.tab(tab.name),
                 icon: Icon(tab.icon),
                 selectedIcon: Icon(tab.selectedIcon),
                 label: tab.label,

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../constants/app_constants.dart';
 import '../api_endpoints.dart';
 import 'mock_backend.dart';
 import 'mock_server_config.dart';
@@ -53,13 +54,21 @@ class MockApiInterceptor extends Interceptor {
           return _respond(
             options,
             handler,
-            MockResponse.error(500, 'INTERNAL_ERROR', 'Simulated failure.'),
+            MockResponse.error(
+              HttpStatusCode.internalServerError,
+              'INTERNAL_ERROR',
+              'Simulated failure.',
+            ),
           );
         case SimulatedFailure.unauthorized:
           return _respond(
             options,
             handler,
-            MockResponse.error(401, 'UNAUTHORIZED', 'Simulated expiry.'),
+            MockResponse.error(
+              HttpStatusCode.unauthorized,
+              'UNAUTHORIZED',
+              'Simulated expiry.',
+            ),
           );
       }
     }
@@ -70,7 +79,11 @@ class MockApiInterceptor extends Interceptor {
       return _respond(
         options,
         handler,
-        MockResponse.error(503, 'UNAVAILABLE', 'Simulated page failure.'),
+        MockResponse.error(
+          HttpStatusCode.serviceUnavailable,
+          'UNAVAILABLE',
+          'Simulated page failure.',
+        ),
       );
     }
 
@@ -87,7 +100,11 @@ class MockApiInterceptor extends Interceptor {
       _respond(
         options,
         handler,
-        MockResponse.error(500, 'INTERNAL_ERROR', 'Mock backend error.'),
+        MockResponse.error(
+          HttpStatusCode.internalServerError,
+          'INTERNAL_ERROR',
+          'Mock backend error.',
+        ),
       );
     }
   }

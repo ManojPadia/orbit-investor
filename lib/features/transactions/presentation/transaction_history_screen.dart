@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/constants/app_keys.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 
 /// SCR-03 Transaction History, a sub-screen of the Home tab. Placeholder
@@ -15,11 +17,11 @@ class TransactionHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Transaction History')),
+      appBar: AppBar(title: const Text(AppStrings.transactionHistoryTitle)),
       body: PlaceholderView(
-        message: 'Transaction history arrives in Phase 4',
-        actionLabel: 'Open a transaction',
-        actionKey: const Key('transactions_open_details'),
+        message: AppStrings.transactionHistoryPlaceholder,
+        actionLabel: AppStrings.openTransaction,
+        actionKey: AppKeys.transactionsOpenDetails,
         onAction: () =>
             context.go(Routes.transactionDetails(_previewTransactionId)),
       ),

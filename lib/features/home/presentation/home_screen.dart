@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/constants/app_keys.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/session.dart';
@@ -21,20 +23,20 @@ class HomeScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text('Hello, $name', overflow: TextOverflow.ellipsis),
+        title: Text(AppStrings.greeting(name), overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            key: const Key('logout'),
-            tooltip: 'Log out',
+            key: AppKeys.logout,
+            tooltip: AppStrings.logout,
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(sessionControllerProvider.notifier).logout(),
           ),
         ],
       ),
       body: PlaceholderView(
-        message: 'Home dashboard arrives in Phase 3',
-        actionLabel: 'View all transactions',
-        actionKey: const Key('home_view_transactions'),
+        message: AppStrings.homePlaceholder,
+        actionLabel: AppStrings.viewAllTransactions,
+        actionKey: AppKeys.homeViewTransactions,
         onAction: () => context.go(Routes.transactions),
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_dimens.dart';
+import '../constants/app_strings.dart';
 import '../enums/api_enums.dart';
 import '../format/formatters.dart';
 import '../theme/app_theme.dart';
@@ -19,19 +21,17 @@ class StatusBadge extends StatelessWidget {
       TransactionStatus.unknown => AppColors.neutral,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: color.withValues(alpha: AppOpacity.tint),
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
       ),
       child: Text(
         status.label.toUpperCase(),
-        style: TextStyle(
-          color: color,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.4,
-        ),
+        style: AppTextStyles.badge.copyWith(color: color),
       ),
     );
   }
@@ -64,9 +64,9 @@ class ChangeText extends StatelessWidget {
     ];
     return Text(
       parts.join(' '),
-      style: (style ?? Theme.of(context).textTheme.bodyMedium)?.copyWith(
+      style: (style ?? AppTextStyles.bodyStrong).copyWith(
         color: color ?? AppColors.forChange(sign),
-        fontWeight: FontWeight.w600,
+        fontWeight: AppTextStyles.bodyStrong.fontWeight,
       ),
     );
   }
@@ -79,7 +79,7 @@ class SectionCard extends StatelessWidget {
     this.title,
     this.trailing,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpacing.xl),
   });
 
   final String? title;
@@ -101,16 +101,13 @@ class SectionCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
+                      style: AppTextStyles.title,
                     ),
                   ),
                   ?trailing,
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.lg),
             ],
             child,
           ],
@@ -128,29 +125,31 @@ class InfoRow extends StatelessWidget {
   final String value;
   final TextStyle? valueStyle;
 
+  /// Label takes 4/9 of the row, value 5/9: values are usually the longer.
+  static const _labelFlex = 4;
+  static const _valueFlex = 5;
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            flex: 4,
+            flex: _labelFlex,
             child: Text(
               label,
-              style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.bodySecondary,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
-            flex: 5,
+            flex: _valueFlex,
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: valueStyle ??
-                  text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: valueStyle ?? AppTextStyles.bodyStrong,
             ),
           ),
         ],
@@ -169,19 +168,22 @@ class OfflineBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
-        color: AppColors.pending.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.pending.withValues(alpha: AppOpacity.tint),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off, size: 18, color: AppColors.pending),
-          const SizedBox(width: 8),
+          const Icon(Icons.cloud_off, size: AppSizes.iconSm, color: AppColors.pending),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'Offline · showing saved data from ${Fmt.dateTime(savedAt)}',
-              style: Theme.of(context).textTheme.bodySmall,
+              AppStrings.offlineSavedAt(Fmt.dateTime(savedAt)),
+              style: AppTextStyles.caption,
             ),
           ),
         ],

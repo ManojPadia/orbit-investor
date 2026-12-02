@@ -1,10 +1,13 @@
+import '../../constants/app_constants.dart';
+import '../../constants/app_strings.dart';
+
 /// A failure the mock server can be told to produce, to demo error states.
 enum SimulatedFailure {
-  none('None'),
-  noInternet('No internet'),
-  timeout('Timeout'),
-  serverError('Server error (500)'),
-  unauthorized('Session expired (401)');
+  none(AppStrings.devFailureNone),
+  noInternet(AppStrings.devFailureNoInternet),
+  timeout(AppStrings.devFailureTimeout),
+  serverError(AppStrings.devFailureServerError),
+  unauthorized(AppStrings.devFailureUnauthorized);
 
   const SimulatedFailure(this.label);
   final String label;
@@ -12,14 +15,14 @@ enum SimulatedFailure {
 
 /// Groups of endpoints a simulated failure can target.
 enum MockEndpointGroup {
-  all('All endpoints'),
-  login('Login'),
-  portfolioSummary('Portfolio summary'),
-  holdings('Holdings'),
-  scheme('Scheme details'),
-  transactions('Transaction list'),
-  transactionDetails('Transaction details'),
-  sips('Active SIPs');
+  all(AppStrings.devTargetAll),
+  login(AppStrings.devTargetLogin),
+  portfolioSummary(AppStrings.devTargetPortfolioSummary),
+  holdings(AppStrings.devTargetHoldings),
+  scheme(AppStrings.devTargetScheme),
+  transactions(AppStrings.devTargetTransactions),
+  transactionDetails(AppStrings.devTargetTransactionDetails),
+  sips(AppStrings.devTargetSips);
 
   const MockEndpointGroup(this.label);
   final String label;
@@ -43,7 +46,7 @@ enum MockEndpointGroup {
 /// "Developer settings" sheet; never available in release builds.
 class MockServerConfig {
   const MockServerConfig({
-    this.latency = const Duration(milliseconds: 900),
+    this.latency = AppConstants.defaultMockLatency,
     this.failure = SimulatedFailure.none,
     this.target = MockEndpointGroup.all,
     this.failTransactionPagesAfterFirst = false,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_dimens.dart';
 import '../theme/app_theme.dart';
 
 /// Body for screens whose content arrives in a later phase. Scrolls, so it
@@ -22,17 +23,17 @@ class PlaceholderView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xxxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: AppTextStyles.bodySecondary,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.xl),
               OutlinedButton(
                 key: actionKey,
                 onPressed: onAction,

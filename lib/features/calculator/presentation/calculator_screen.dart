@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 
 /// SCR-07 Calculator tab root. Placeholder until Phase 6; its inputs will live
@@ -10,8 +11,10 @@ class CalculatorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Calculator')),
-      body: const PlaceholderView(message: 'SIP / lumpsum calculator arrives in Phase 6'),
+      appBar: AppBar(title: const Text(AppStrings.calculatorTitle)),
+      body: const PlaceholderView(
+        message: AppStrings.calculatorPlaceholder,
+      ),
     );
   }
 }

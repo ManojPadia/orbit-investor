@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../constants/app_constants.dart';
 import 'api_exception.dart';
 
 /// Maps anything thrown while calling or parsing an API into [ApiException].
@@ -45,9 +46,9 @@ ApiException _mapStatus(Response<dynamic>? response) {
   final status = response?.statusCode ?? 0;
   final code = _errorCode(response?.data);
   if (code == 'INVALID_CREDENTIALS') return const InvalidCredentialsException();
-  if (status == 401) return const UnauthorizedException();
-  if (status == 404) return const NotFoundException();
-  if (status >= 500) return ServerException(status);
+  if (status == HttpStatusCode.unauthorized) return const UnauthorizedException();
+  if (status == HttpStatusCode.notFound) return const NotFoundException();
+  if (status >= HttpStatusCode.serverErrorMin) return ServerException(status);
   return const UnknownApiException();
 }
 

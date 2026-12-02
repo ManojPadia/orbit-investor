@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/app/shell/exit_confirm_dialog.dart';
+import 'package:orbit_investor/core/constants/app_keys.dart';
+import 'package:orbit_investor/core/constants/app_strings.dart';
 import 'package:orbit_investor/features/home/presentation/home_screen.dart';
 import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
@@ -13,8 +15,8 @@ import 'package:orbit_investor/features/transactions/presentation/transaction_hi
 import '../helpers/test_overrides.dart';
 
 void main() {
-  final bottomNav = find.byKey(const Key('bottom_nav'));
-  Finder tab(AppTab tab) => find.byKey(Key('tab_${tab.name}'));
+  final bottomNav = find.byKey(AppKeys.bottomNav);
+  Finder tab(AppTab tab) => find.byKey(AppKeys.tab(tab.name));
 
   /// Starts the app signed in, on the Home tab. Returns a counter of exits.
   Future<List<int>> pumpSignedIn(WidgetTester tester) async {
@@ -61,7 +63,7 @@ void main() {
         )
         .map((d) => d.label)
         .toList();
-    expect(labels, ['Home', 'Portfolio', 'Calculator']);
+    expect(labels, [AppStrings.tabHome, AppStrings.tabPortfolio, AppStrings.tabCalculator]);
 
     // Visually in that order, left to right.
     final xs = AppTab.values.map((t) => tester.getCenter(tab(t)).dx).toList();
@@ -72,20 +74,20 @@ void main() {
 
     await tapTab(tester, AppTab.calculator);
     expect(selectedIndex(tester), 2);
-    expect(find.text('Calculator'), findsWidgets);
+    expect(find.text(AppStrings.calculatorTitle), findsWidgets);
     await tearDownApp(tester);
   });
 
   testWidgets('NAV-02: the bar stays visible on sub-screens', (tester) async {
     await pumpSignedIn(tester);
 
-    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
     await tester.pumpAndSettle();
     expect(find.byType(TransactionHistoryScreen), findsOneWidget);
     expect(bottomNav, findsOneWidget);
     expect(selectedIndex(tester), 0);
 
-    await tester.tap(find.byKey(const Key('transactions_open_details')));
+    await tester.tap(find.byKey(AppKeys.transactionsOpenDetails));
     await tester.pumpAndSettle();
     expect(find.byType(TransactionDetailsScreen), findsOneWidget);
     expect(bottomNav, findsOneWidget);
@@ -95,25 +97,25 @@ void main() {
   testWidgets('NAV-03: each tab keeps its own stack across switches', (tester) async {
     await pumpSignedIn(tester);
 
-    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
     await tester.pumpAndSettle();
     await tapTab(tester, AppTab.portfolio);
-    await tester.tap(find.byKey(const Key('portfolio_open_scheme')));
+    await tester.tap(find.byKey(AppKeys.portfolioOpenScheme));
     await tester.pumpAndSettle();
-    expect(find.text('Scheme Details'), findsOneWidget);
+    expect(find.text(AppStrings.schemeDetailsTitle), findsOneWidget);
 
     await tapTab(tester, AppTab.home);
     expect(find.byType(TransactionHistoryScreen), findsOneWidget);
 
     await tapTab(tester, AppTab.portfolio);
-    expect(find.text('Scheme Details'), findsOneWidget);
+    expect(find.text(AppStrings.schemeDetailsTitle), findsOneWidget);
     await tearDownApp(tester);
   });
 
   testWidgets('NAV-04: Back pops within the current tab first', (tester) async {
     await pumpSignedIn(tester);
     await tapTab(tester, AppTab.portfolio);
-    await tester.tap(find.byKey(const Key('portfolio_open_scheme')));
+    await tester.tap(find.byKey(AppKeys.portfolioOpenScheme));
     await tester.pumpAndSettle();
 
     await pressSystemBack(tester);
@@ -140,14 +142,14 @@ void main() {
     await pressSystemBack(tester);
     expect(find.byType(ExitConfirmDialog), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('exit_cancel')));
+    await tester.tap(find.byKey(AppKeys.exitCancel));
     await tester.pumpAndSettle();
     expect(find.byType(ExitConfirmDialog), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(exits, isEmpty);
 
     await pressSystemBack(tester);
-    await tester.tap(find.byKey(const Key('exit_confirm')));
+    await tester.tap(find.byKey(AppKeys.exitConfirm));
     await tester.pumpAndSettle();
     expect(exits, hasLength(1));
     await tearDownApp(tester);
@@ -155,9 +157,9 @@ void main() {
 
   testWidgets('NAV-05: re-tapping the selected tab pops it to its root', (tester) async {
     await pumpSignedIn(tester);
-    await tester.tap(find.byKey(const Key('home_view_transactions')));
+    await tester.tap(find.byKey(AppKeys.homeViewTransactions));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('transactions_open_details')));
+    await tester.tap(find.byKey(AppKeys.transactionsOpenDetails));
     await tester.pumpAndSettle();
     expect(find.byType(TransactionDetailsScreen), findsOneWidget);
 

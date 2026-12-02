@@ -1,3 +1,5 @@
+import '../constants/app_strings.dart';
+
 /// Every failure that can reach the UI, as a closed set of cases.
 ///
 /// Repositories never let a `DioException`, `FormatException` or `TypeError`
@@ -18,7 +20,7 @@ final class NoInternetException extends ApiException {
   const NoInternetException();
   @override
   String get userMessage =>
-      'No internet connection. Check your connection and try again.';
+      AppStrings.errorNoInternet;
 }
 
 /// The request took too long.
@@ -26,7 +28,7 @@ final class TimeoutException extends ApiException {
   const TimeoutException();
   @override
   String get userMessage =>
-      'The request timed out. Please try again in a moment.';
+      AppStrings.errorTimeout;
 }
 
 /// The server failed (HTTP 5xx).
@@ -35,14 +37,14 @@ final class ServerException extends ApiException {
   final int statusCode;
   @override
   String get userMessage =>
-      'Something went wrong on our side. Please try again later.';
+      AppStrings.errorServer;
 }
 
 /// The requested resource does not exist (HTTP 404).
 final class NotFoundException extends ApiException {
   const NotFoundException();
   @override
-  String get userMessage => 'We could not find what you were looking for.';
+  String get userMessage => AppStrings.errorNotFound;
   @override
   bool get isRetryable => false;
 }
@@ -51,7 +53,7 @@ final class NotFoundException extends ApiException {
 final class InvalidCredentialsException extends ApiException {
   const InvalidCredentialsException();
   @override
-  String get userMessage => 'Invalid username or password';
+  String get userMessage => AppStrings.errorInvalidCredentials;
   @override
   bool get isRetryable => false;
 }
@@ -60,7 +62,7 @@ final class InvalidCredentialsException extends ApiException {
 final class UnauthorizedException extends ApiException {
   const UnauthorizedException();
   @override
-  String get userMessage => 'Your session has expired. Please log in again.';
+  String get userMessage => AppStrings.errorSessionExpired;
   @override
   bool get isRetryable => false;
 }
@@ -70,12 +72,12 @@ final class InvalidResponseException extends ApiException {
   const InvalidResponseException();
   @override
   String get userMessage =>
-      'We received an unexpected response. Please try again.';
+      AppStrings.errorInvalidResponse;
 }
 
 /// Anything else (a 4xx we do not model, a cancelled request, ...).
 final class UnknownApiException extends ApiException {
   const UnknownApiException();
   @override
-  String get userMessage => 'Something went wrong. Please try again.';
+  String get userMessage => AppStrings.errorUnknown;
 }

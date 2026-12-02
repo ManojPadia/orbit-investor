@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/constants/app_keys.dart';
+import '../../core/constants/app_strings.dart';
 
 /// NAV-04: asked when Back is pressed on the Home tab's root screen.
 class ExitConfirmDialog extends StatelessWidget {
@@ -15,20 +17,20 @@ class ExitConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Exit Orbit Investor?'),
-      content: const Text('Are you sure you want to close the app?'),
+      title: const Text(AppStrings.exitTitle),
+      content: const Text(AppStrings.exitMessage),
       actions: [
         TextButton(
-          key: const Key('exit_cancel'),
+          key: AppKeys.exitCancel,
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: const Text(AppStrings.cancel),
         ),
         // TextButton, not FilledButton: the app's FilledButton theme is
         // full-width (form submit buttons) and would wrap onto its own row.
         TextButton(
-          key: const Key('exit_confirm'),
+          key: AppKeys.exitConfirm,
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Exit'),
+          child: const Text(AppStrings.exitConfirm),
         ),
       ],
     );

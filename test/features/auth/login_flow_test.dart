@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/router.dart';
 import 'package:orbit_investor/app/shell/app_shell.dart';
+import 'package:orbit_investor/core/constants/app_keys.dart';
+import 'package:orbit_investor/core/constants/app_strings.dart';
 import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
 import 'package:orbit_investor/core/storage/secure_store.dart';
 import 'package:orbit_investor/features/auth/application/session_controller.dart';
@@ -14,9 +16,9 @@ import 'package:orbit_investor/features/home/presentation/home_screen.dart';
 import '../../helpers/test_overrides.dart';
 
 void main() {
-  final username = find.byKey(const Key('login_username'));
-  final password = find.byKey(const Key('login_password'));
-  final submit = find.byKey(const Key('login_submit'));
+  final username = find.byKey(AppKeys.loginUsername);
+  final password = find.byKey(AppKeys.loginPassword);
+  final submit = find.byKey(AppKeys.loginSubmit);
 
   Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
@@ -42,21 +44,20 @@ void main() {
 
     await tester.tap(submit);
     await tester.pump();
-    expect(find.text('Please enter your username'), findsOneWidget);
-    expect(find.text('Please enter your password'), findsOneWidget);
+    expect(find.text(AppStrings.usernameRequired), findsOneWidget);
+    expect(find.text(AppStrings.passwordRequired), findsOneWidget);
 
     await tester.enterText(username, 'ab');
     await tester.enterText(password, 'short');
     await tester.tap(submit);
     await tester.pump();
-    expect(find.text('Username must be 4–30 characters'), findsOneWidget);
-    expect(find.text('Password must be at least 8 characters'), findsOneWidget);
+    expect(find.text(AppStrings.usernameLength), findsOneWidget);
+    expect(find.text(AppStrings.passwordTooShort), findsOneWidget);
 
     await tester.enterText(username, 'demo-investor');
     await tester.tap(submit);
     await tester.pump();
-    expect(find.text('Username can contain only letters, numbers, . and _'),
-        findsOneWidget);
+    expect(find.text(AppStrings.usernameInvalidChars), findsOneWidget);
     await tearDownApp(tester);
   });
 
@@ -70,7 +71,7 @@ void main() {
     expect(field().autocorrect, isFalse);
     expect(field().enableSuggestions, isFalse);
 
-    await tester.tap(find.byKey(const Key('login_toggle_password')));
+    await tester.tap(find.byKey(AppKeys.loginTogglePassword));
     await tester.pump();
     expect(field().obscureText, isFalse);
     await tearDownApp(tester);
@@ -89,7 +90,7 @@ void main() {
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
 
     await tester.pumpAndSettle();
-    expect(find.text('Invalid username or password'), findsOneWidget);
+    expect(find.text(AppStrings.errorInvalidCredentials), findsOneWidget);
     expect(find.text('demo.investor'), findsOneWidget);
     expect(
       tester
@@ -116,7 +117,7 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(
-      find.text('No internet connection. Check your connection and try again.'),
+      find.text(AppStrings.errorNoInternet),
       findsOneWidget,
     );
     await tearDownApp(tester);
@@ -132,7 +133,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(find.text('Hello, Demo Investor'), findsOneWidget);
+    expect(find.text(AppStrings.greeting('Demo Investor')), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
     // Lands on the Home tab of the signed-in shell.
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -141,7 +142,7 @@ void main() {
     expect(container.read(routerProvider).canPop(), isFalse);
     expect(secure.values[SecureKeys.sessionToken], isNotNull);
 
-    await tester.tap(find.byKey(const Key('logout')));
+    await tester.tap(find.byKey(AppKeys.logout));
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(secure.values[SecureKeys.sessionToken], isNull);
@@ -156,7 +157,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Demo Investor'), findsOneWidget);
+    expect(find.text(AppStrings.greeting('Demo Investor')), findsOneWidget);
 
     final container =
         ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
@@ -164,8 +165,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text('Your session has expired. Please log in again.'),
-        findsOneWidget);
+    expect(find.text(AppStrings.errorSessionExpired), findsOneWidget);
     expect(GoRouter.of(tester.element(find.byType(LoginScreen))).canPop(), isFalse);
     await tearDownApp(tester);
   });

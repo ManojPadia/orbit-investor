@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../constants/app_constants.dart';
+import '../constants/app_dimens.dart';
+import '../constants/app_strings.dart';
 import '../network/api_exception.dart';
 import '../theme/app_theme.dart';
 
@@ -41,7 +44,7 @@ class AsyncValueView<T> extends StatelessWidget {
       // Keep showing data while a pull-to-refresh is in flight.
       skipLoadingOnRefresh: true,
       data: (d) => (isEmpty?.call(d) ?? false)
-          ? (empty ?? const EmptyView(message: 'Nothing to show yet'))
+          ? (empty ?? const EmptyView(message: AppStrings.nothingToShow))
           : data(d),
       loading: () =>
           loading ?? (compact ? const SkeletonBlock() : const LoadingView()),
@@ -61,7 +64,7 @@ class LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpacing.huge),
           child: CircularProgressIndicator(),
         ),
       );
@@ -89,25 +92,22 @@ class EmptyView extends StatelessWidget {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: compact ? 36 : 64, color: AppColors.neutral),
-        const SizedBox(height: 12),
+        Icon(icon, size: compact ? AppSizes.iconLg : AppSizes.iconXl, color: AppColors.neutral),
+        const SizedBox(height: AppSpacing.lg),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodyLarge
-              ?.copyWith(color: AppColors.textSecondary),
+          style: AppTextStyles.bodyLargeSecondary,
         ),
         if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.lg),
           OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ],
     );
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(compact ? 16 : 32),
+        padding: EdgeInsets.all(compact ? AppSpacing.xl : AppSpacing.huge),
         child: content,
       ),
     );
@@ -129,35 +129,37 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     if (compact) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
           children: [
             const Icon(Icons.error_outline, color: AppColors.loss),
-            const SizedBox(width: 12),
-            Expanded(child: Text(message, style: text.bodyMedium)),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(child: Text(message, style: AppTextStyles.body)),
+            TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),
           ],
         ),
       );
     }
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.huge),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_outlined, size: 64, color: AppColors.neutral),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center, style: text.bodyLarge),
-            const SizedBox(height: 16),
+            const Icon(Icons.cloud_off_outlined, size: AppSizes.iconXl, color: AppColors.neutral),
+            const SizedBox(height: AppSpacing.xl),
+            Text(message, textAlign: TextAlign.center, style: AppTextStyles.bodyLarge),
+            const SizedBox(height: AppSpacing.xl),
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(140, 48)),
+              style: FilledButton.styleFrom(minimumSize: const Size(
+                  AppSizes.retryButtonWidth,
+                  AppSizes.retryButtonHeight,
+                )),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: const Text(AppStrings.retry),
             ),
           ],
         ),
@@ -168,7 +170,7 @@ class ErrorView extends StatelessWidget {
 
 /// A pulsing placeholder used as a skeleton while a section loads.
 class SkeletonBlock extends StatefulWidget {
-  const SkeletonBlock({super.key, this.height = 96, this.lines = 1});
+  const SkeletonBlock({super.key, this.height = AppSizes.skeletonHeight, this.lines = 1});
 
   final double height;
   final int lines;
@@ -181,7 +183,7 @@ class _SkeletonBlockState extends State<SkeletonBlock>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: AppConstants.skeletonPulseDuration,
   )..repeat(reverse: true);
 
   @override
@@ -193,18 +195,18 @@ class _SkeletonBlockState extends State<SkeletonBlock>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Loading',
+      label: AppStrings.loading,
       child: FadeTransition(
-        opacity: Tween(begin: 0.45, end: 1.0).animate(_controller),
+        opacity: Tween(begin: AppOpacity.skeletonMin, end: 1.0).animate(_controller),
         child: Column(
           children: [
             for (var i = 0; i < widget.lines; i++)
               Container(
                 height: widget.height,
-                margin: EdgeInsets.only(bottom: i == widget.lines - 1 ? 0 : 8),
+                margin: EdgeInsets.only(bottom: i == widget.lines - 1 ? 0 : AppSpacing.md),
                 decoration: BoxDecoration(
                   color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
               ),
           ],

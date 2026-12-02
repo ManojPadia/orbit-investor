@@ -4,6 +4,8 @@
 /// parsed to `unknown` (shown as "Other") instead of crashing.
 library;
 
+import '../constants/app_strings.dart';
+
 T _parse<T extends Enum>(List<T> values, String? raw, T unknown,
     String Function(T) apiValue) {
   if (raw == null) return unknown;
@@ -14,15 +16,14 @@ T _parse<T extends Enum>(List<T> values, String? raw, T unknown,
   return unknown;
 }
 
-const _other = 'Other';
 
 enum TransactionType {
-  purchase('PURCHASE', 'Purchase'),
-  sip('SIP', 'SIP'),
-  redemption('REDEMPTION', 'Redemption'),
-  switchIn('SWITCH_IN', 'Switch In'),
-  switchOut('SWITCH_OUT', 'Switch Out'),
-  unknown('', _other);
+  purchase('PURCHASE', AppStrings.txnPurchase),
+  sip('SIP', AppStrings.txnSip),
+  redemption('REDEMPTION', AppStrings.txnRedemption),
+  switchIn('SWITCH_IN', AppStrings.txnSwitchIn),
+  switchOut('SWITCH_OUT', AppStrings.txnSwitchOut),
+  unknown('', AppStrings.other);
 
   const TransactionType(this.apiValue, this.label);
   final String apiValue;
@@ -33,10 +34,10 @@ enum TransactionType {
 }
 
 enum TransactionStatus {
-  success('SUCCESS', 'Successful'),
-  pending('PENDING', 'Pending'),
-  failed('FAILED', 'Failed'),
-  unknown('', _other);
+  success('SUCCESS', AppStrings.statusSuccess),
+  pending('PENDING', AppStrings.statusPending),
+  failed('FAILED', AppStrings.statusFailed),
+  unknown('', AppStrings.other);
 
   const TransactionStatus(this.apiValue, this.label);
   final String apiValue;
@@ -47,10 +48,10 @@ enum TransactionStatus {
 }
 
 enum AssetCategory {
-  equity('EQUITY', 'Equity'),
-  debt('DEBT', 'Debt'),
-  hybrid('HYBRID', 'Hybrid'),
-  unknown('', _other);
+  equity('EQUITY', AppStrings.categoryEquity),
+  debt('DEBT', AppStrings.categoryDebt),
+  hybrid('HYBRID', AppStrings.categoryHybrid),
+  unknown('', AppStrings.other);
 
   const AssetCategory(this.apiValue, this.label);
   final String apiValue;
@@ -61,13 +62,13 @@ enum AssetCategory {
 }
 
 enum RiskLevel {
-  low('LOW', 'Low'),
-  lowToModerate('LOW_TO_MODERATE', 'Low to Moderate'),
-  moderate('MODERATE', 'Moderate'),
-  moderatelyHigh('MODERATELY_HIGH', 'Moderately High'),
-  high('HIGH', 'High'),
-  veryHigh('VERY_HIGH', 'Very High'),
-  unknown('', _other);
+  low('LOW', AppStrings.riskLow),
+  lowToModerate('LOW_TO_MODERATE', AppStrings.riskLowToModerate),
+  moderate('MODERATE', AppStrings.riskModerate),
+  moderatelyHigh('MODERATELY_HIGH', AppStrings.riskModeratelyHigh),
+  high('HIGH', AppStrings.riskHigh),
+  veryHigh('VERY_HIGH', AppStrings.riskVeryHigh),
+  unknown('', AppStrings.other);
 
   const RiskLevel(this.apiValue, this.label);
   final String apiValue;
@@ -78,11 +79,11 @@ enum RiskLevel {
 }
 
 enum SipFrequency {
-  daily('DAILY', 'Daily'),
-  weekly('WEEKLY', 'Weekly'),
-  monthly('MONTHLY', 'Monthly'),
-  quarterly('QUARTERLY', 'Quarterly'),
-  unknown('', _other);
+  daily('DAILY', AppStrings.freqDaily),
+  weekly('WEEKLY', AppStrings.freqWeekly),
+  monthly('MONTHLY', AppStrings.freqMonthly),
+  quarterly('QUARTERLY', AppStrings.freqQuarterly),
+  unknown('', AppStrings.other);
 
   const SipFrequency(this.apiValue, this.label);
   final String apiValue;
@@ -93,12 +94,12 @@ enum SipFrequency {
 }
 
 enum PaymentMode {
-  mandate('MANDATE', 'Mandate (Auto-debit)'),
-  netBanking('NET_BANKING', 'Net Banking'),
-  upi('UPI', 'UPI'),
-  bankTransfer('BANK_TRANSFER', 'Bank Transfer'),
-  switchMode('SWITCH', 'Switch'),
-  unknown('', _other);
+  mandate('MANDATE', AppStrings.payMandate),
+  netBanking('NET_BANKING', AppStrings.payNetBanking),
+  upi('UPI', AppStrings.payUpi),
+  bankTransfer('BANK_TRANSFER', AppStrings.payBankTransfer),
+  switchMode('SWITCH', AppStrings.paySwitch),
+  unknown('', AppStrings.other);
 
   const PaymentMode(this.apiValue, this.label);
   final String apiValue;
@@ -109,9 +110,9 @@ enum PaymentMode {
 }
 
 enum SchemePlan {
-  direct('DIRECT', 'Direct'),
-  regular('REGULAR', 'Regular'),
-  unknown('', _other);
+  direct('DIRECT', AppStrings.planDirect),
+  regular('REGULAR', AppStrings.planRegular),
+  unknown('', AppStrings.other);
 
   const SchemePlan(this.apiValue, this.label);
   final String apiValue;
@@ -122,9 +123,9 @@ enum SchemePlan {
 }
 
 enum SchemeOption {
-  growth('GROWTH', 'Growth'),
-  idcw('IDCW', 'IDCW'),
-  unknown('', _other);
+  growth('GROWTH', AppStrings.optionGrowth),
+  idcw('IDCW', AppStrings.optionIdcw),
+  unknown('', AppStrings.other);
 
   const SchemeOption(this.apiValue, this.label);
   final String apiValue;

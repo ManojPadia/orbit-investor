@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/constants/app_keys.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 
 /// SCR-05 Portfolio tab root. Placeholder until Phase 5.
@@ -14,11 +16,11 @@ class PortfolioScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Portfolio')),
+      appBar: AppBar(title: const Text(AppStrings.portfolioTitle)),
       body: PlaceholderView(
-        message: 'Portfolio holdings arrive in Phase 5',
-        actionLabel: 'Open a scheme',
-        actionKey: const Key('portfolio_open_scheme'),
+        message: AppStrings.portfolioPlaceholder,
+        actionLabel: AppStrings.openScheme,
+        actionKey: AppKeys.portfolioOpenScheme,
         onAction: () => context.go(Routes.schemeDetails(_previewSchemeCode)),
       ),
     );

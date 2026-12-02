@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/placeholder_view.dart';
 
 /// SCR-04 Transaction Details, pushed on the Home tab's stack. Placeholder
@@ -12,8 +13,10 @@ class TransactionDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Transaction Details')),
-      body: const PlaceholderView(message: 'Transaction details arrive in Phase 4'),
+      appBar: AppBar(title: const Text(AppStrings.transactionDetailsTitle)),
+      body: const PlaceholderView(
+        message: AppStrings.transactionDetailsPlaceholder,
+      ),
     );
   }
 }
