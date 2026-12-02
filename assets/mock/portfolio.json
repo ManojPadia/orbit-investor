@@ -1,0 +1,171 @@
+{
+  "investor": {
+    "investorId": "INV100245",
+    "name": "Demo Investor"
+  },
+  "asOnDate": "2026-11-20",
+  "summary": {
+    "currentValue": 510279.27,
+    "investedAmount": 445000.0,
+    "returns": 65279.27,
+    "absoluteReturnPercent": 14.67,
+    "schemeCount": 4,
+    "folioCount": 2
+  },
+  "performance": {
+    "period": "1Y",
+    "points": [
+      {
+        "date": "2025-11-20",
+        "investedAmount": 325000.0,
+        "currentValue": 332785.86
+      },
+      {
+        "date": "2025-12-20",
+        "investedAmount": 335000.0,
+        "currentValue": 347431.74
+      },
+      {
+        "date": "2026-01-20",
+        "investedAmount": 345000.0,
+        "currentValue": 356110.66
+      },
+      {
+        "date": "2026-02-20",
+        "investedAmount": 355000.0,
+        "currentValue": 372999.34
+      },
+      {
+        "date": "2026-03-20",
+        "investedAmount": 365000.0,
+        "currentValue": 384479.75
+      },
+      {
+        "date": "2026-04-20",
+        "investedAmount": 375000.0,
+        "currentValue": 398528.34
+      },
+      {
+        "date": "2026-05-20",
+        "investedAmount": 385000.0,
+        "currentValue": 416633.21
+      },
+      {
+        "date": "2026-06-20",
+        "investedAmount": 395000.0,
+        "currentValue": 429506.47
+      },
+      {
+        "date": "2026-07-20",
+        "investedAmount": 405000.0,
+        "currentValue": 444300.69
+      },
+      {
+        "date": "2026-08-20",
+        "investedAmount": 415000.0,
+        "currentValue": 461955.32
+      },
+      {
+        "date": "2026-09-20",
+        "investedAmount": 425000.0,
+        "currentValue": 474659.48
+      },
+      {
+        "date": "2026-10-20",
+        "investedAmount": 435000.0,
+        "currentValue": 493599.13
+      },
+      {
+        "date": "2026-11-20",
+        "investedAmount": 445000.0,
+        "currentValue": 510279.27
+      }
+    ]
+  },
+  "assetAllocation": [
+    {
+      "category": "EQUITY",
+      "label": "Equity",
+      "currentValue": 323468.26,
+      "percentage": 63.39
+    },
+    {
+      "category": "DEBT",
+      "label": "Debt",
+      "currentValue": 100013.56,
+      "percentage": 19.6
+    },
+    {
+      "category": "HYBRID",
+      "label": "Hybrid",
+      "currentValue": 86797.45,
+      "percentage": 17.01
+    }
+  ],
+  "holdings": [
+    {
+      "schemeCode": "S101",
+      "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+      "category": "EQUITY",
+      "subCategory": "Large Cap",
+      "folioNumber": "1023456789",
+      "units": 1785.432,
+      "currentNav": 102.4567,
+      "navDate": "2026-11-20",
+      "investedAmount": 150000.0,
+      "currentValue": 182929.47,
+      "returns": 32929.47,
+      "absoluteReturnPercent": 21.95,
+      "averageNav": 84.0133,
+      "hasActiveSip": true
+    },
+    {
+      "schemeCode": "S102",
+      "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+      "category": "EQUITY",
+      "subCategory": "Flexi Cap",
+      "folioNumber": "1023456789",
+      "units": 2060.248,
+      "currentNav": 68.2145,
+      "navDate": "2026-11-20",
+      "investedAmount": 120000.0,
+      "currentValue": 140538.79,
+      "returns": 20538.79,
+      "absoluteReturnPercent": 17.12,
+      "averageNav": 58.2454,
+      "hasActiveSip": true
+    },
+    {
+      "schemeCode": "S103",
+      "schemeName": "Orbit Short Duration Fund - Direct Plan - Growth",
+      "category": "DEBT",
+      "subCategory": "Short Duration",
+      "folioNumber": "2034567891",
+      "units": 3136.775,
+      "currentNav": 31.8842,
+      "navDate": "2026-11-20",
+      "investedAmount": 90000.0,
+      "currentValue": 100013.56,
+      "returns": 10013.56,
+      "absoluteReturnPercent": 11.13,
+      "averageNav": 28.6919,
+      "hasActiveSip": false
+    },
+    {
+      "schemeCode": "S104",
+      "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+      "category": "HYBRID",
+      "subCategory": "Dynamic Asset Allocation",
+      "folioNumber": "2034567891",
+      "units": 1900.448,
+      "currentNav": 45.6721,
+      "navDate": "2026-11-20",
+      "investedAmount": 85000.0,
+      "currentValue": 86797.45,
+      "returns": 1797.45,
+      "absoluteReturnPercent": 2.11,
+      "averageNav": 44.7263,
+      "hasActiveSip": true
+    }
+  ]
+}

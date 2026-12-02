@@ -1,0 +1,85 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'network/api_client.dart';
+import 'network/api_endpoints.dart';
+import 'network/mock/mock_api_interceptor.dart';
+import 'network/mock/mock_backend.dart';
+import 'network/mock/mock_server_config.dart';
+import 'storage/cache_store.dart';
+import 'storage/secure_store.dart';
+
+/// App-wide infrastructure providers. Features depend on these, never on
+/// concrete classes, so tests can override any of them.
+
+final secureStoreProvider = Provider<SecureStore>((ref) => FlutterSecureStore());
+
+/// Opened asynchronously in `main()` and injected with `overrideWithValue`.
+final cacheStoreProvider = Provider<CacheStore>(
+  (ref) => throw UnimplementedError('cacheStoreProvider must be overridden'),
+);
+
+/// Whether the device currently has a network connection.
+final isOnlineProvider = Provider<Future<bool> Function()>((ref) {
+  final connectivity = Connectivity();
+  return () async {
+    final results = await connectivity.checkConnectivity();
+    return results.any((r) => r != ConnectivityResult.none);
+  };
+});
+
+/// Runtime behaviour of the mock server (latency, simulated failures).
+class MockServerConfigNotifier extends Notifier<MockServerConfig> {
+  @override
+  MockServerConfig build() => const MockServerConfig();
+
+  void update(MockServerConfig config) => state = config;
+}
+
+final mockServerConfigProvider =
+    NotifierProvider<MockServerConfigNotifier, MockServerConfig>(
+  MockServerConfigNotifier.new,
+);
+
+final mockBackendProvider = Provider<MockBackend>(
+  (ref) => MockBackend(
+    loadAsset: (file) => rootBundle.loadString('assets/mock/$file'),
+  ),
+);
+
+/// Interceptors added by features (e.g. auth) before the mock server.
+final extraInterceptorsProvider = Provider<List<Interceptor>>((ref) => const []);
+
+final dioProvider = Provider<Dio>((ref) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: ApiEndpoints.baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 10),
+      contentType: Headers.jsonContentType,
+      responseType: ResponseType.json,
+    ),
+  );
+  // Order matters: feature interceptors (auth header) run first, the mock
+  // server last - exactly where a real network call would happen.
+  dio.interceptors
+    ..addAll(ref.watch(extraInterceptorsProvider))
+    ..add(
+      MockApiInterceptor(
+        backend: ref.watch(mockBackendProvider),
+        config: () => ref.read(mockServerConfigProvider),
+        isOnline: ref.watch(isOnlineProvider),
+      ),
+    );
+  // Deliberately no LogInterceptor: request/response bodies contain
+  // credentials and financial data (brief 4.4).
+  ref.onDispose(dio.close);
+  return dio;
+});
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(ref.watch(dioProvider)),
+);

@@ -1,0 +1,286 @@
+{
+  "S101": {
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "subCategory": "Large Cap",
+    "plan": "DIRECT",
+    "option": "GROWTH",
+    "riskLevel": "VERY_HIGH",
+    "fundInfo": {
+      "benchmark": "NIFTY 100 TRI",
+      "fundManager": "Neha Kulkarni",
+      "expenseRatioPercent": 0.68,
+      "exitLoad": "1% if redeemed within 365 days of allotment; Nil thereafter.",
+      "minSipAmount": 500.0,
+      "minLumpsumAmount": 1000.0
+    },
+    "navHistory": [
+      {
+        "date": "2025-11-20",
+        "nav": 86.2685
+      },
+      {
+        "date": "2025-12-20",
+        "nav": 88.2152
+      },
+      {
+        "date": "2026-01-20",
+        "nav": 87.3956
+      },
+      {
+        "date": "2026-02-20",
+        "nav": 89.957
+      },
+      {
+        "date": "2026-03-20",
+        "nav": 89.0349
+      },
+      {
+        "date": "2026-04-20",
+        "nav": 92.4159
+      },
+      {
+        "date": "2026-05-20",
+        "nav": 94.3626
+      },
+      {
+        "date": "2026-06-20",
+        "nav": 93.7479
+      },
+      {
+        "date": "2026-07-20",
+        "nav": 97.129
+      },
+      {
+        "date": "2026-08-20",
+        "nav": 98.5633
+      },
+      {
+        "date": "2026-09-20",
+        "nav": 97.8461
+      },
+      {
+        "date": "2026-10-20",
+        "nav": 101.1248
+      },
+      {
+        "date": "2026-11-20",
+        "nav": 102.4567
+      }
+    ]
+  },
+  "S102": {
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "subCategory": "Flexi Cap",
+    "plan": "DIRECT",
+    "option": "GROWTH",
+    "riskLevel": "VERY_HIGH",
+    "fundInfo": {
+      "benchmark": "NIFTY 500 TRI",
+      "fundManager": "Arjun Mehta",
+      "expenseRatioPercent": 0.74,
+      "exitLoad": "1% if redeemed within 365 days of allotment; Nil thereafter.",
+      "minSipAmount": 500.0,
+      "minLumpsumAmount": 1000.0
+    },
+    "navHistory": [
+      {
+        "date": "2025-11-20",
+        "nav": 58.7327
+      },
+      {
+        "date": "2025-12-20",
+        "nav": 59.6195
+      },
+      {
+        "date": "2026-01-20",
+        "nav": 59.0738
+      },
+      {
+        "date": "2026-02-20",
+        "nav": 60.6427
+      },
+      {
+        "date": "2026-03-20",
+        "nav": 61.5295
+      },
+      {
+        "date": "2026-04-20",
+        "nav": 60.9155
+      },
+      {
+        "date": "2026-05-20",
+        "nav": 63.0984
+      },
+      {
+        "date": "2026-06-20",
+        "nav": 64.1898
+      },
+      {
+        "date": "2026-07-20",
+        "nav": 63.5759
+      },
+      {
+        "date": "2026-08-20",
+        "nav": 65.3495
+      },
+      {
+        "date": "2026-09-20",
+        "nav": 66.2363
+      },
+      {
+        "date": "2026-10-20",
+        "nav": 67.1231
+      },
+      {
+        "date": "2026-11-20",
+        "nav": 68.2145
+      }
+    ]
+  },
+  "S103": {
+    "schemeCode": "S103",
+    "schemeName": "Orbit Short Duration Fund - Direct Plan - Growth",
+    "category": "DEBT",
+    "subCategory": "Short Duration",
+    "plan": "DIRECT",
+    "option": "GROWTH",
+    "riskLevel": "LOW_TO_MODERATE",
+    "fundInfo": {
+      "benchmark": "CRISIL Short Duration Debt A-II Index",
+      "fundManager": "Priya Raghavan",
+      "expenseRatioPercent": 0.32,
+      "exitLoad": "Nil",
+      "minSipAmount": 1000.0,
+      "minLumpsumAmount": 5000.0
+    },
+    "navHistory": [
+      {
+        "date": "2025-11-20",
+        "nav": 29.7798
+      },
+      {
+        "date": "2025-12-20",
+        "nav": 29.9393
+      },
+      {
+        "date": "2026-01-20",
+        "nav": 30.0987
+      },
+      {
+        "date": "2026-02-20",
+        "nav": 30.2581
+      },
+      {
+        "date": "2026-03-20",
+        "nav": 30.4175
+      },
+      {
+        "date": "2026-04-20",
+        "nav": 30.5769
+      },
+      {
+        "date": "2026-05-20",
+        "nav": 30.7683
+      },
+      {
+        "date": "2026-06-20",
+        "nav": 30.9277
+      },
+      {
+        "date": "2026-07-20",
+        "nav": 31.119
+      },
+      {
+        "date": "2026-08-20",
+        "nav": 31.3103
+      },
+      {
+        "date": "2026-09-20",
+        "nav": 31.5016
+      },
+      {
+        "date": "2026-10-20",
+        "nav": 31.6929
+      },
+      {
+        "date": "2026-11-20",
+        "nav": 31.8842
+      }
+    ]
+  },
+  "S104": {
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "subCategory": "Dynamic Asset Allocation",
+    "plan": "DIRECT",
+    "option": "GROWTH",
+    "riskLevel": "MODERATELY_HIGH",
+    "fundInfo": {
+      "benchmark": "NIFTY 50 Hybrid Composite Debt 50:50 Index",
+      "fundManager": "Kavita Iyer",
+      "expenseRatioPercent": 0.55,
+      "exitLoad": "1% if redeemed within 365 days of allotment; Nil thereafter.",
+      "minSipAmount": 500.0,
+      "minLumpsumAmount": 1000.0
+    },
+    "navHistory": [
+      {
+        "date": "2025-11-20",
+        "nav": 41.1506
+      },
+      {
+        "date": "2025-12-20",
+        "nav": 41.653
+      },
+      {
+        "date": "2026-01-20",
+        "nav": 41.4246
+      },
+      {
+        "date": "2026-02-20",
+        "nav": 42.064
+      },
+      {
+        "date": "2026-03-20",
+        "nav": 42.4294
+      },
+      {
+        "date": "2026-04-20",
+        "nav": 42.201
+      },
+      {
+        "date": "2026-05-20",
+        "nav": 42.9774
+      },
+      {
+        "date": "2026-06-20",
+        "nav": 43.5255
+      },
+      {
+        "date": "2026-07-20",
+        "nav": 43.3428
+      },
+      {
+        "date": "2026-08-20",
+        "nav": 44.1649
+      },
+      {
+        "date": "2026-09-20",
+        "nav": 44.576
+      },
+      {
+        "date": "2026-10-20",
+        "nav": 45.124
+      },
+      {
+        "date": "2026-11-20",
+        "nav": 45.6721
+      }
+    ]
+  }
+}

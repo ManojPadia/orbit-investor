@@ -1,0 +1,57 @@
+import '../logging/app_logger.dart';
+import '../storage/cache_store.dart';
+import 'api_exception.dart';
+import 'error_mapper.dart';
+
+/// Data plus where it came from. [cachedAt] is set when the network failed
+/// and the value was served from the encrypted offline cache.
+class Fetched<T> {
+  const Fetched(this.data, {this.cachedAt});
+
+  final T data;
+  final DateTime? cachedAt;
+
+  bool get isFromCache => cachedAt != null;
+}
+
+/// Network-first read with an encrypted offline fallback.
+///
+/// 1. Fetch the raw JSON and parse it into models.
+/// 2. On success, store the raw JSON in the encrypted cache.
+/// 3. If the network is unavailable (offline, timeout, 5xx), serve the last
+///    cached copy, flagged with its save time so the UI can say so.
+/// Errors that a cached copy cannot fix (401, 404, invalid response) are
+/// rethrown unchanged.
+Future<Fetched<T>> networkFirst<T>({
+  required CacheStore cache,
+  required String cacheKey,
+  required Future<Object?> Function() fetchRaw,
+  required T Function(Object? json) parse,
+}) async {
+  try {
+    final raw = await fetchRaw();
+    final T data;
+    try {
+      data = parse(raw);
+    } on Object catch (e) {
+      throw mapError(e);
+    }
+    await cache.write(cacheKey, raw);
+    return Fetched(data);
+  } on ApiException catch (error) {
+    final canFallBack = error is NoInternetException ||
+        error is TimeoutException ||
+        error is ServerException;
+    if (!canFallBack) rethrow;
+
+    final cached = await cache.read(cacheKey);
+    if (cached == null) rethrow;
+    try {
+      AppLogger.debug('Serving $cacheKey from offline cache');
+      return Fetched(parse(cached.data), cachedAt: cached.savedAt);
+    } on Object {
+      // An unreadable cache entry must not hide the real error.
+      throw error;
+    }
+  }
+}

@@ -1,0 +1,952 @@
+[
+  {
+    "transactionId": "TXN26111801",
+    "schemeCode": "S103",
+    "schemeName": "Orbit Short Duration Fund - Direct Plan - Growth",
+    "category": "DEBT",
+    "folioNumber": "2034567891",
+    "transactionType": "PURCHASE",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-11-18",
+    "status": "PENDING",
+    "statusMessage": "Payment received. Units will be allotted at the applicable NAV.",
+    "amount": 25000.0,
+    "nav": null,
+    "navDate": null,
+    "units": null,
+    "charges": {
+      "stampDuty": 1.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 1.25
+    },
+    "netAmount": 24998.75,
+    "paymentMode": "NET_BANKING",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Order placed",
+        "timestamp": "2026-11-18T10:15:32+05:30"
+      },
+      {
+        "label": "Payment received",
+        "timestamp": "2026-11-18T10:16:02+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26111604",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 35,
+    "transactionDate": "2026-11-16",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 101.88,
+    "navDate": "2026-11-16",
+    "units": 49.075,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-11-16T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-11-16T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-11-17T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26110501",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 18,
+    "transactionDate": "2026-11-05",
+    "status": "FAILED",
+    "statusMessage": "Transaction failed.",
+    "amount": 3000.0,
+    "nav": null,
+    "navDate": null,
+    "units": null,
+    "charges": {
+      "stampDuty": 0.0,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.0
+    },
+    "netAmount": 0.0,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": "Mandate debit failed: insufficient balance in the linked bank account. The next instalment will be attempted as scheduled.",
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-11-05T07:00:03+05:30"
+      },
+      {
+        "label": "Payment failed",
+        "timestamp": "2026-11-05T09:41:07+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26102601",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SIP",
+    "sipId": "SIP000845",
+    "instalmentNumber": 21,
+    "transactionDate": "2026-10-26",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 2000.0,
+    "nav": 45.2301,
+    "navDate": "2026-10-26",
+    "units": 44.216,
+    "charges": {
+      "stampDuty": 0.1,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.1
+    },
+    "netAmount": 1999.9,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-10-26T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-10-26T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-10-27T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26101501",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 34,
+    "transactionDate": "2026-10-15",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 100.5783,
+    "navDate": "2026-10-15",
+    "units": 49.71,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-10-15T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-10-15T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-10-16T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26100501",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 17,
+    "transactionDate": "2026-10-05",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 3000.0,
+    "nav": 66.6797,
+    "navDate": "2026-10-05",
+    "units": 44.989,
+    "charges": {
+      "stampDuty": 0.15,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.15
+    },
+    "netAmount": 2999.85,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-10-05T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-10-05T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-10-06T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26093001",
+    "schemeCode": "S103",
+    "schemeName": "Orbit Short Duration Fund - Direct Plan - Growth",
+    "category": "DEBT",
+    "folioNumber": "2034567891",
+    "transactionType": "SWITCH_IN",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-09-30",
+    "status": "SUCCESS",
+    "statusMessage": "Units switched in successfully.",
+    "amount": 14850.0,
+    "nav": 31.5654,
+    "navDate": "2026-09-30",
+    "units": 470.428,
+    "charges": {
+      "stampDuty": 0.74,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.74
+    },
+    "netAmount": 14849.26,
+    "paymentMode": "SWITCH",
+    "bankName": null,
+    "maskedAccountNumber": null,
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Switch request placed",
+        "timestamp": "2026-09-30T09:48:20+05:30"
+      },
+      {
+        "label": "Units switched in",
+        "timestamp": "2026-10-01T18:12:45+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26093002",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SWITCH_OUT",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-09-30",
+    "status": "SUCCESS",
+    "statusMessage": "Units switched out successfully.",
+    "amount": 15000.0,
+    "nav": 44.7587,
+    "navDate": "2026-09-30",
+    "units": 335.13,
+    "charges": {
+      "stampDuty": 0.0,
+      "stt": 0.15,
+      "exitLoad": 150.0,
+      "totalCharges": 150.15
+    },
+    "netAmount": 14849.85,
+    "paymentMode": "SWITCH",
+    "bankName": null,
+    "maskedAccountNumber": null,
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Switch request placed",
+        "timestamp": "2026-09-30T09:48:20+05:30"
+      },
+      {
+        "label": "Units switched out",
+        "timestamp": "2026-10-01T18:12:45+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26092501",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SIP",
+    "sipId": "SIP000845",
+    "instalmentNumber": 20,
+    "transactionDate": "2026-09-25",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 2000.0,
+    "nav": 44.6673,
+    "navDate": "2026-09-25",
+    "units": 44.773,
+    "charges": {
+      "stampDuty": 0.1,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.1
+    },
+    "netAmount": 1999.9,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-09-25T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-09-25T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-09-26T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26091501",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 33,
+    "transactionDate": "2026-09-15",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 97.9618,
+    "navDate": "2026-09-15",
+    "units": 51.038,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-09-15T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-09-15T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-09-16T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26091001",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "REDEMPTION",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-09-10",
+    "status": "SUCCESS",
+    "statusMessage": "Redemption amount credited to your bank account.",
+    "amount": 20000.0,
+    "nav": 98.0775,
+    "navDate": "2026-09-10",
+    "units": 203.92,
+    "charges": {
+      "stampDuty": 0.0,
+      "stt": 0.2,
+      "exitLoad": 0.0,
+      "totalCharges": 0.2
+    },
+    "netAmount": 19999.8,
+    "paymentMode": "BANK_TRANSFER",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Redemption request placed",
+        "timestamp": "2026-09-10T11:02:41+05:30"
+      },
+      {
+        "label": "Units redeemed",
+        "timestamp": "2026-09-11T18:05:12+05:30"
+      },
+      {
+        "label": "Amount credited to bank",
+        "timestamp": "2026-09-12T10:30:00+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26090701",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 16,
+    "transactionDate": "2026-09-07",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 3000.0,
+    "nav": 65.8644,
+    "navDate": "2026-09-07",
+    "units": 45.546,
+    "charges": {
+      "stampDuty": 0.15,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.15
+    },
+    "netAmount": 2999.85,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-09-07T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-09-07T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-09-08T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26082501",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SIP",
+    "sipId": "SIP000845",
+    "instalmentNumber": 19,
+    "transactionDate": "2026-08-25",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 2000.0,
+    "nav": 44.2312,
+    "navDate": "2026-08-25",
+    "units": 45.215,
+    "charges": {
+      "stampDuty": 0.1,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.1
+    },
+    "netAmount": 1999.9,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-08-25T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-08-25T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-08-26T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26081801",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "PURCHASE",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-08-18",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 30000.0,
+    "nav": 65.2351,
+    "navDate": "2026-08-18",
+    "units": 459.852,
+    "charges": {
+      "stampDuty": 1.5,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 1.5
+    },
+    "netAmount": 29998.5,
+    "paymentMode": "UPI",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Order placed",
+        "timestamp": "2026-08-18T10:15:32+05:30"
+      },
+      {
+        "label": "Payment received",
+        "timestamp": "2026-08-18T10:16:02+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-08-19T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26081701",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 32,
+    "transactionDate": "2026-08-17",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 98.4245,
+    "navDate": "2026-08-17",
+    "units": 50.798,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-08-17T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-08-17T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-08-18T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26080501",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 15,
+    "transactionDate": "2026-08-05",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 3000.0,
+    "nav": 64.4913,
+    "navDate": "2026-08-05",
+    "units": 46.516,
+    "charges": {
+      "stampDuty": 0.15,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.15
+    },
+    "netAmount": 2999.85,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-08-05T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-08-05T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-08-06T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26072701",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SIP",
+    "sipId": "SIP000845",
+    "instalmentNumber": 18,
+    "transactionDate": "2026-07-27",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 2000.0,
+    "nav": 43.5285,
+    "navDate": "2026-07-27",
+    "units": 45.945,
+    "charges": {
+      "stampDuty": 0.1,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.1
+    },
+    "netAmount": 1999.9,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-07-27T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-07-27T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-07-28T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26071501",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 31,
+    "transactionDate": "2026-07-15",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 96.5654,
+    "navDate": "2026-07-15",
+    "units": 51.776,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-07-15T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-07-15T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-07-16T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26070601",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 14,
+    "transactionDate": "2026-07-06",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 3000.0,
+    "nav": 63.8624,
+    "navDate": "2026-07-06",
+    "units": 46.974,
+    "charges": {
+      "stampDuty": 0.15,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.15
+    },
+    "netAmount": 2999.85,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-07-06T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-07-06T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-07-07T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26062901",
+    "schemeCode": "S103",
+    "schemeName": "Orbit Short Duration Fund - Direct Plan - Growth",
+    "category": "DEBT",
+    "folioNumber": "2034567891",
+    "transactionType": "PURCHASE",
+    "sipId": null,
+    "instalmentNumber": null,
+    "transactionDate": "2026-06-29",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 40000.0,
+    "nav": 30.9851,
+    "navDate": "2026-06-29",
+    "units": 1290.879,
+    "charges": {
+      "stampDuty": 2.0,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 2.0
+    },
+    "netAmount": 39998.0,
+    "paymentMode": "NET_BANKING",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "Order placed",
+        "timestamp": "2026-06-29T10:15:32+05:30"
+      },
+      {
+        "label": "Payment received",
+        "timestamp": "2026-06-29T10:16:02+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-06-30T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26062501",
+    "schemeCode": "S104",
+    "schemeName": "Orbit Balanced Advantage Fund - Direct Plan - Growth",
+    "category": "HYBRID",
+    "folioNumber": "2034567891",
+    "transactionType": "SIP",
+    "sipId": "SIP000845",
+    "instalmentNumber": 17,
+    "transactionDate": "2026-06-25",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 2000.0,
+    "nav": 43.4951,
+    "navDate": "2026-06-25",
+    "units": 45.98,
+    "charges": {
+      "stampDuty": 0.1,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.1
+    },
+    "netAmount": 1999.9,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-06-25T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-06-25T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-06-26T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26061501",
+    "schemeCode": "S101",
+    "schemeName": "Orbit Large Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000781",
+    "instalmentNumber": 30,
+    "transactionDate": "2026-06-15",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 5000.0,
+    "nav": 93.847,
+    "navDate": "2026-06-15",
+    "units": 53.276,
+    "charges": {
+      "stampDuty": 0.25,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.25
+    },
+    "netAmount": 4999.75,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-06-15T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-06-15T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-06-16T18:20:05+05:30"
+      }
+    ]
+  },
+  {
+    "transactionId": "TXN26060501",
+    "schemeCode": "S102",
+    "schemeName": "Orbit Flexi Cap Fund - Direct Plan - Growth",
+    "category": "EQUITY",
+    "folioNumber": "1023456789",
+    "transactionType": "SIP",
+    "sipId": "SIP000812",
+    "instalmentNumber": 13,
+    "transactionDate": "2026-06-05",
+    "status": "SUCCESS",
+    "statusMessage": "Units allotted successfully.",
+    "amount": 3000.0,
+    "nav": 63.6617,
+    "navDate": "2026-06-05",
+    "units": 47.122,
+    "charges": {
+      "stampDuty": 0.15,
+      "stt": 0.0,
+      "exitLoad": 0.0,
+      "totalCharges": 0.15
+    },
+    "netAmount": 2999.85,
+    "paymentMode": "MANDATE",
+    "bankName": "HDFC Bank",
+    "maskedAccountNumber": "XXXXXX4521",
+    "failureReason": null,
+    "statusHistory": [
+      {
+        "label": "SIP instalment initiated",
+        "timestamp": "2026-06-05T07:00:03+05:30"
+      },
+      {
+        "label": "Mandate debit successful",
+        "timestamp": "2026-06-05T09:41:07+05:30"
+      },
+      {
+        "label": "Units allotted",
+        "timestamp": "2026-06-06T18:20:05+05:30"
+      }
+    ]
+  }
+]
