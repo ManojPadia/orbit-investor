@@ -22,6 +22,7 @@ abstract final class AppKeys {
 
   // Home (SCR-02).
   static const logout = Key('logout');
+  static const homeGreeting = Key('home_greeting');
   static const homeList = Key('home_list');
   static const homeSummarySection = Key('home_summary_section');
   static const homeViewPortfolio = Key('home_view_portfolio');

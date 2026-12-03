@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_keys.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/dev/dev_settings_sheet.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/session.dart';
@@ -39,7 +40,17 @@ class HomeScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.greeting(name), overflow: TextOverflow.ellipsis),
+        // Demo builds: long-press the greeting for developer settings, so
+        // failures and the offline fallback can be shown while signed in
+        // (logging out to reach the Login screen's copy would wipe the cache).
+        title: GestureDetector(
+          key: AppKeys.homeGreeting,
+          onLongPress: devToolsEnabled ? () => showDevSettings(context) : null,
+          child: Text(
+            AppStrings.greeting(name),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         actions: [
           IconButton(
             key: AppKeys.logout,

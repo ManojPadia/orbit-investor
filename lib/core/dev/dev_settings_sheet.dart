@@ -64,7 +64,14 @@ class _DevSettingsSheet extends ConsumerWidget {
               children: [
                 for (final f in SimulatedFailure.values)
                   ChoiceChip(
-                    label: Text(f.label),
+                    // Per-chip label style: the theme's chip label colour
+                    // does not resolve for selected M3 chips (navy on navy).
+                    label: Text(
+                      f.label,
+                      style: config.failure == f
+                          ? AppTextStyles.chipSelected
+                          : AppTextStyles.chip,
+                    ),
                     selected: config.failure == f,
                     onSelected: (_) => notifier.update(config.copyWith(failure: f)),
                   ),

@@ -6,6 +6,7 @@ import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
 import 'package:orbit_investor/core/storage/cache_store.dart';
+import 'package:orbit_investor/core/theme/app_text_styles.dart';
 import 'package:orbit_investor/core/storage/secure_store.dart';
 import 'package:orbit_investor/core/widgets/common_widgets.dart';
 import 'package:orbit_investor/core/widgets/state_views.dart';
@@ -103,6 +104,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(cache.entries, isEmpty);
     expect(secure.values[SecureKeys.sessionToken], isNull);
+    await kill(tester);
+  });
+
+  testWidgets('demo: developer settings on Home switch to offline, and '
+      'pull-to-refresh falls back to the cached data', (tester) async {
+    await launch(tester, online: true);
+    expect(find.byType(OfflineBanner), findsNothing);
+
+    await tester.longPress(find.byKey(AppKeys.homeGreeting));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.devTitle), findsOneWidget);
+    await tester.tap(find.text(AppStrings.devFailureNoInternet));
+    await tester.pumpAndSettle();
+    // The selected chip's label stays readable (white on navy).
+    expect(
+      tester.widget<Text>(find.text(AppStrings.devFailureNoInternet)).style,
+      AppTextStyles.chipSelected,
+    );
+    await tester.tapAt(const Offset(10, 10)); // close the sheet
+    await tester.pumpAndSettle();
+
+    await tester.fling(
+      find.byKey(AppKeys.homeList),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OfflineBanner), findsOneWidget);
+    expect(find.byType(ErrorView), findsNothing);
+    // Still signed in, cache intact.
+    expect(cache.entries, isNotEmpty);
     await kill(tester);
   });
 }

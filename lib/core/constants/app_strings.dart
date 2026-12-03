@@ -45,7 +45,8 @@ abstract final class AppStrings {
   static const loggingIn = 'Logging in';
   static const loginDemoHint =
       'Demo: demo.investor / Demo@1234\n'
-      'Long-press the logo for developer settings.';
+      'Long-press the logo (or, once signed in, the greeting) for developer '
+      'settings.';
 
   // Login validation (LGN-01 / LGN-02): exact wording from the brief.
   static const usernameRequired = 'Please enter your username';
