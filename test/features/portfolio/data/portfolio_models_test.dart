@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/network/api_endpoints.dart';
-import 'package:orbit_investor/core/network/mock/mock_backend.dart';
-import 'package:orbit_investor/features/portfolio/domain/holding.dart';
-import 'package:orbit_investor/features/portfolio/domain/scheme_details.dart';
+import 'package:orbit_investor/core/data/network/api_endpoints.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_backend.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/features/portfolio/data/models/holding_model.dart';
+import 'package:orbit_investor/features/portfolio/data/models/scheme_details_model.dart';
 
 /// Parses the real mock-server responses, so the models track the dataset.
 void main() {
@@ -39,7 +39,7 @@ void main() {
 
   group('Holdings.fromJson (brief 5.3)', () {
     test('parses totals and every holding as sent', () async {
-      final h = Holdings.fromJson(await get(ApiEndpoints.holdings));
+      final h = HoldingsModel.fromJson(await get(ApiEndpoints.holdings)).toEntity();
       expect(h.totals.currentValue, 510279.27);
       expect(h.totals.schemeCount, 4);
       expect(h.totals.folioCount, 2);
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('COM-04: an unknown category is "Other", never an error', () {
-      final h = Holding.fromJson({
+      final h = HoldingModel.fromJson({
         'schemeCode': 'X',
         'schemeName': 'Gold ETF FoF',
         'category': 'GOLD',
@@ -69,14 +69,14 @@ void main() {
         'currentValue': 1,
         'returns': 0,
         'absoluteReturnPercent': 0,
-      });
+      }).toEntity();
       expect(h.category, AssetCategory.unknown);
       expect(h.subCategory, '');
       expect(h.hasActiveSip, isFalse);
     });
 
     test('a missing holdings list is empty', () {
-      final h = Holdings.fromJson({
+      final h = HoldingsModel.fromJson({
         'asOnDate': '2026-11-20',
         'summary': {
           'currentValue': 0,
@@ -84,13 +84,13 @@ void main() {
           'returns': 0,
           'absoluteReturnPercent': 0,
         },
-      });
+      }).toEntity();
       expect(h.isEmpty, isTrue);
     });
 
     test('a wrongly typed required field is rejected', () {
       expect(
-        () => Holding.fromJson({'schemeCode': 'X', 'currentValue': 'lots'}),
+        () => HoldingModel.fromJson({'schemeCode': 'X', 'currentValue': 'lots'}).toEntity(),
         throwsA(isA<CheckedFromJsonException>()),
       );
     });
@@ -98,9 +98,9 @@ void main() {
 
   group('SchemeDetails.fromJson (brief 5.4)', () {
     test('parses header, holding, fund info, SIP and NAV history', () async {
-      final s = SchemeDetails.fromJson(
+      final s = SchemeDetailsModel.fromJson(
         await get(ApiEndpoints.scheme('S101'), {'folio': '1023456789'}),
-      );
+      ).toEntity();
       expect(s.schemeName, startsWith('Orbit Large Cap Fund'));
       expect(s.plan, SchemePlan.direct);
       expect(s.option, SchemeOption.growth);
@@ -117,15 +117,15 @@ void main() {
     });
 
     test('SCH-03: a folio without a SIP has a null activeSip', () async {
-      final s = SchemeDetails.fromJson(
+      final s = SchemeDetailsModel.fromJson(
         await get(ApiEndpoints.scheme('S103'), {'folio': '2034567891'}),
-      );
+      ).toEntity();
       expect(s.activeSip, isNull);
       expect(s.riskLevel, RiskLevel.lowToModerate);
     });
 
     test('unknown enums are "Other"; missing NAV history hides the chart', () {
-      final s = SchemeDetails.fromJson({
+      final s = SchemeDetailsModel.fromJson({
         'schemeCode': 'X',
         'schemeName': 'X',
         'category': 'GOLD',
@@ -142,7 +142,7 @@ void main() {
           'absoluteReturnPercent': 0,
         },
         'fundInfo': <String, dynamic>{},
-      });
+      }).toEntity();
       expect(s.category, AssetCategory.unknown);
       expect(s.plan, SchemePlan.unknown);
       expect(s.option, SchemeOption.unknown);

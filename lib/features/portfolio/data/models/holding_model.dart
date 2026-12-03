@@ -1,38 +1,44 @@
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../../core/enums/api_enums.dart';
+import '../../../../core/data/api_enum_codec.dart';
+import '../../../../core/domain/enums.dart';
+import '../../domain/entities/holding.dart';
 
-part 'holding.g.dart';
+part 'holding_model.g.dart';
 
 /// `GET /portfolio/holdings` (brief 5.3): the totals and one row per
 /// scheme + folio. Every number is shown exactly as the API returns it
 /// (POR-01); nothing is summed on the device.
 @JsonSerializable()
-class Holdings {
-  const Holdings({
+class HoldingsModel {
+  const HoldingsModel({
     required this.asOnDate,
     required this.totals,
     required this.holdings,
   });
 
-  factory Holdings.fromJson(Map<String, dynamic> json) =>
-      _$HoldingsFromJson(json);
+  factory HoldingsModel.fromJson(Map<String, dynamic> json) =>
+      _$HoldingsModelFromJson(json);
 
   final DateTime asOnDate;
   @JsonKey(name: 'summary')
-  final PortfolioTotals totals;
+  final PortfolioTotalsModel totals;
 
   /// In API order.
-  @JsonKey(defaultValue: <Holding>[])
-  final List<Holding> holdings;
+  @JsonKey(defaultValue: <HoldingModel>[])
+  final List<HoldingModel> holdings;
 
-  bool get isEmpty => holdings.isEmpty;
+  Holdings toEntity() => Holdings(
+        asOnDate: asOnDate,
+        totals: totals.toEntity(),
+        holdings: [for (final e in holdings) e.toEntity()],
+      );
 }
 
 /// The investor's totals (POR-01).
 @JsonSerializable()
-class PortfolioTotals {
-  const PortfolioTotals({
+class PortfolioTotalsModel {
+  const PortfolioTotalsModel({
     required this.currentValue,
     required this.investedAmount,
     required this.returns,
@@ -41,8 +47,8 @@ class PortfolioTotals {
     required this.folioCount,
   });
 
-  factory PortfolioTotals.fromJson(Map<String, dynamic> json) =>
-      _$PortfolioTotalsFromJson(json);
+  factory PortfolioTotalsModel.fromJson(Map<String, dynamic> json) =>
+      _$PortfolioTotalsModelFromJson(json);
 
   final double currentValue;
   final double investedAmount;
@@ -52,12 +58,21 @@ class PortfolioTotals {
   final int schemeCount;
   @JsonKey(defaultValue: 0)
   final int folioCount;
+
+  PortfolioTotals toEntity() => PortfolioTotals(
+        currentValue: currentValue,
+        investedAmount: investedAmount,
+        returns: returns,
+        absoluteReturnPercent: absoluteReturnPercent,
+        schemeCount: schemeCount,
+        folioCount: folioCount,
+      );
 }
 
 /// One scheme held in one folio (POR-02).
 @JsonSerializable()
-class Holding {
-  const Holding({
+class HoldingModel {
+  const HoldingModel({
     required this.schemeCode,
     required this.schemeName,
     required this.category,
@@ -73,14 +88,14 @@ class Holding {
     required this.hasActiveSip,
   });
 
-  factory Holding.fromJson(Map<String, dynamic> json) =>
-      _$HoldingFromJson(json);
+  factory HoldingModel.fromJson(Map<String, dynamic> json) =>
+      _$HoldingModelFromJson(json);
 
   final String schemeCode;
   final String schemeName;
 
   /// COM-04: an unknown category becomes [AssetCategory.unknown] ("Other").
-  @JsonKey(fromJson: AssetCategory.fromApi)
+  @JsonKey(fromJson: parseAssetCategory)
   final AssetCategory category;
   @JsonKey(defaultValue: '')
   final String subCategory;
@@ -94,4 +109,20 @@ class Holding {
   final double absoluteReturnPercent;
   @JsonKey(defaultValue: false)
   final bool hasActiveSip;
+
+  Holding toEntity() => Holding(
+        schemeCode: schemeCode,
+        schemeName: schemeName,
+        category: category,
+        subCategory: subCategory,
+        folioNumber: folioNumber,
+        units: units,
+        currentNav: currentNav,
+        navDate: navDate,
+        investedAmount: investedAmount,
+        currentValue: currentValue,
+        returns: returns,
+        absoluteReturnPercent: absoluteReturnPercent,
+        hasActiveSip: hasActiveSip,
+      );
 }

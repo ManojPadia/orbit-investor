@@ -5,18 +5,18 @@ import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/router.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/format/formatters.dart';
-import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/presentation/format/formatters.dart';
 import 'package:orbit_investor/core/providers.dart';
-import 'package:orbit_investor/features/portfolio/application/portfolio_providers.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
-import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
-import 'package:orbit_investor/features/portfolio/presentation/scheme_details_screen.dart';
+import 'package:orbit_investor/features/portfolio/di.dart';
+import 'package:orbit_investor/features/portfolio/presentation/providers/portfolio_providers.dart';
+import 'package:orbit_investor/features/portfolio/presentation/screens/portfolio_screen.dart';
+import 'package:orbit_investor/features/portfolio/presentation/screens/scheme_details_screen.dart';
 import 'package:orbit_investor/features/portfolio/presentation/widgets/holding_card.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/test_overrides.dart';
-import '../../helpers/transactions_harness.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/test_overrides.dart';
+import '../../../helpers/transactions_harness.dart';
 
 /// SCR-05 / SCR-06 on the whole stack: router, Dio, interceptors and the
 /// mock backend with the real `assets/mock/` data.

@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/state_views.dart';
-import '../application/portfolio_providers.dart';
-import '../domain/holding.dart';
-import 'widgets/holding_card.dart';
-import 'widgets/holdings_toolbar.dart';
-import 'widgets/portfolio_totals_card.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../domain/entities/holding.dart';
+import '../providers/portfolio_providers.dart';
+import '../widgets/holding_card.dart';
+import '../widgets/holdings_toolbar.dart';
+import '../widgets/portfolio_totals_card.dart';
 
 /// SCR-05 Portfolio tab root (POR-01..05).
 class PortfolioScreen extends ConsumerWidget {

@@ -1,20 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/enums/api_enums.dart';
-import '../../../core/network/api_exception.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../auth/application/session_controller.dart';
-import '../data/portfolio_repository.dart';
-import '../domain/holding.dart';
-import '../domain/holdings_view.dart';
-import '../domain/scheme_details.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/domain/failures.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/domain/usecase.dart';
+import '../../../auth/presentation/providers/session_controller.dart';
+import '../../di.dart';
+import '../../domain/entities/holding.dart';
+import '../../domain/entities/holdings_view.dart';
+import '../../domain/entities/scheme_details.dart';
+import '../../domain/usecases/get_scheme_details.dart';
 
 /// SCR-05: the investor's holdings (POR-01/02). Not autoDispose: Portfolio is
 /// a tab root and switching tabs must not refetch (NAV-03). Watching the
 /// session means a new login starts fresh.
 final holdingsProvider = FutureProvider<Fetched<Holdings>>((ref) {
   requireSignedIn(ref);
-  return ref.watch(portfolioRepositoryProvider).fetchHoldings();
+  return ref.watch(getHoldingsProvider)(const NoParams());
 });
 
 /// POR-05: the chosen sort and category filter, kept across tab switches.
@@ -86,22 +88,19 @@ typedef SchemeRef = ({String schemeCode, String? folioNumber});
 final schemeDetailsProvider = FutureProvider.autoDispose
     .family<Fetched<SchemeDetails>, SchemeRef>((ref, scheme) async {
       requireSignedIn(ref);
-      final repository = ref.watch(portfolioRepositoryProvider);
+      final getSchemeDetails = ref.watch(getSchemeDetailsProvider);
       final folio =
           scheme.folioNumber ?? await _folioFor(ref, scheme.schemeCode);
-      return repository.fetchScheme(
-        schemeCode: scheme.schemeCode,
-        folioNumber: folio,
+      return getSchemeDetails(
+        SchemeDetailsParams(schemeCode: scheme.schemeCode, folioNumber: folio),
       );
     });
 
-/// The first folio holding [schemeCode]. SCH-04 when there is none.
+/// The first folio holding [schemeCode], from the holdings already loaded
+/// (no extra request). SCH-04 when there is none.
 Future<String> _folioFor(Ref ref, String schemeCode) async {
-  final holdings = (await ref.read(holdingsProvider.future)).data.holdings;
-  for (final h in holdings) {
-    if (h.schemeCode == schemeCode) return h.folioNumber;
-  }
-  throw const NotFoundException();
+  final holdings = (await ref.read(holdingsProvider.future)).data;
+  return holdings.folioFor(schemeCode) ?? (throw const NotFoundFailure());
 }
 
 /// User intents on the Scheme Details screen.

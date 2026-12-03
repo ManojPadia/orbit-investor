@@ -1,20 +1,16 @@
-import '../../../core/constants/app_strings.dart';
-import '../../../core/enums/api_enums.dart';
+import '../../../../core/domain/enums.dart';
 import 'holding.dart';
 
 /// POR-05: how the holdings list is ordered.
 enum HoldingSort {
   /// Highest current value first.
-  value(AppStrings.sortByValue),
+  value,
 
   /// Highest absolute return % first.
-  returns(AppStrings.sortByReturns),
+  returns,
 
   /// Scheme name A–Z.
-  name(AppStrings.sortByName);
-
-  const HoldingSort(this.label);
-  final String label;
+  name,
 }
 
 /// POR-05: the user's sort and category filter. Applied on the device to the

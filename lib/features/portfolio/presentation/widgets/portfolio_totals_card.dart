@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../domain/holding.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../domain/entities/holding.dart';
 
 /// POR-01: current value, invested, returns (₹ and %), scheme and folio
 /// counts, exactly as the API sent them.

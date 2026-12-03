@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/features/portfolio/domain/portfolio_summary.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/features/portfolio/data/models/portfolio_summary_model.dart';
+import 'package:orbit_investor/features/portfolio/presentation/portfolio_labels.dart';
 
 Map<String, dynamic> _json({Object? allocation, Object? performance}) => {
   'asOnDate': '2026-11-20',
@@ -19,7 +20,7 @@ Map<String, dynamic> _json({Object? allocation, Object? performance}) => {
 
 void main() {
   test('parses the summary exactly as sent', () {
-    final s = PortfolioSummary.fromJson(
+    final s = PortfolioSummaryModel.fromJson(
       _json(
         performance: {
           'period': '1Y',
@@ -45,7 +46,7 @@ void main() {
           },
         ],
       ),
-    );
+    ).toEntity();
     expect(s.currentValue, 510273.22);
     expect(s.returns, 65273.22);
     expect(s.absoluteReturnPercent, 14.67);
@@ -56,7 +57,7 @@ void main() {
   });
 
   test('an unknown category keeps the API label (HOM-07)', () {
-    final s = PortfolioSummary.fromJson(
+    final s = PortfolioSummaryModel.fromJson(
       _json(
         allocation: [
           {
@@ -68,22 +69,23 @@ void main() {
           {'category': 'REIT', 'currentValue': 10.0, 'percentage': 1.0},
         ],
       ),
-    );
+    ).toEntity();
     expect(s.allocation[0].category, AssetCategory.unknown);
-    expect(s.allocation[0].label, 'Gold');
+    expect(s.allocation[0].displayLabel, 'Gold');
     // No label at all: falls back to "Other".
-    expect(s.allocation[1].label, 'Other');
+    expect(s.allocation[1].label, isNull);
+    expect(s.allocation[1].displayLabel, 'Other');
   });
 
   test('missing allocation and performance are empty, not errors', () {
-    final s = PortfolioSummary.fromJson(_json());
+    final s = PortfolioSummaryModel.fromJson(_json()).toEntity();
     expect(s.allocation, isEmpty);
     expect(s.performance.points, isEmpty);
     expect(s.performance.canChart, isFalse);
   });
 
   test('a single point cannot be charted', () {
-    final s = PortfolioSummary.fromJson(
+    final s = PortfolioSummaryModel.fromJson(
       _json(
         performance: {
           'points': [
@@ -91,14 +93,14 @@ void main() {
           ],
         },
       ),
-    );
+    ).toEntity();
     expect(s.performance.canChart, isFalse);
   });
 
   test('a wrongly typed required field throws FormatException', () {
     final json = _json()..['portfolioSummary'] = {'currentValue': 'abc'};
     expect(
-      () => PortfolioSummary.fromJson(json),
+      () => PortfolioSummaryModel.fromJson(json).toEntity(),
       throwsA(isA<CheckedFromJsonException>()),
     );
   });

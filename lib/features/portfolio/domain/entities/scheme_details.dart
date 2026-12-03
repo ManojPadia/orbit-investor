@@ -1,12 +1,7 @@
-import 'package:json_annotation/json_annotation.dart';
+import '../../../../core/domain/enums.dart';
 
-import '../../../core/enums/api_enums.dart';
-
-part 'scheme_details.g.dart';
-
-/// `GET /schemes/{schemeCode}?folio={folio}` (brief 5.4): one scheme as held
-/// in one folio. Values are shown as received (SCH-02).
-@JsonSerializable()
+/// One scheme as held in one folio (brief 5.4). Values are shown as
+/// received (SCH-02).
 class SchemeDetails {
   const SchemeDetails({
     required this.schemeCode,
@@ -22,20 +17,12 @@ class SchemeDetails {
     this.navHistory = const [],
   });
 
-  factory SchemeDetails.fromJson(Map<String, dynamic> json) =>
-      _$SchemeDetailsFromJson(json);
-
   final String schemeCode;
   final String schemeName;
-  @JsonKey(fromJson: AssetCategory.fromApi)
   final AssetCategory category;
-  @JsonKey(defaultValue: '')
   final String subCategory;
-  @JsonKey(fromJson: SchemePlan.fromApi)
   final SchemePlan plan;
-  @JsonKey(fromJson: SchemeOption.fromApi)
   final SchemeOption option;
-  @JsonKey(fromJson: RiskLevel.fromApi)
   final RiskLevel riskLevel;
   final SchemeHolding holding;
   final FundInfo fundInfo;
@@ -50,7 +37,6 @@ class SchemeDetails {
 }
 
 /// "My holding" (SCH-02).
-@JsonSerializable()
 class SchemeHolding {
   const SchemeHolding({
     required this.folioNumber,
@@ -64,9 +50,6 @@ class SchemeHolding {
     required this.absoluteReturnPercent,
   });
 
-  factory SchemeHolding.fromJson(Map<String, dynamic> json) =>
-      _$SchemeHoldingFromJson(json);
-
   final String folioNumber;
   final double units;
   final double? averageNav;
@@ -79,7 +62,6 @@ class SchemeHolding {
 }
 
 /// Fund facts (SCH-02). Every field is optional: a missing one hides its row.
-@JsonSerializable()
 class FundInfo {
   const FundInfo({
     this.benchmark,
@@ -90,9 +72,6 @@ class FundInfo {
     this.minLumpsumAmount,
   });
 
-  factory FundInfo.fromJson(Map<String, dynamic> json) =>
-      _$FundInfoFromJson(json);
-
   final String? benchmark;
   final String? fundManager;
   final double? expenseRatioPercent;
@@ -102,7 +81,6 @@ class FundInfo {
 }
 
 /// The folio's active SIP in this scheme (SCH-03).
-@JsonSerializable()
 class ActiveSip {
   const ActiveSip({
     required this.sipId,
@@ -111,22 +89,14 @@ class ActiveSip {
     required this.nextInstalmentDate,
   });
 
-  factory ActiveSip.fromJson(Map<String, dynamic> json) =>
-      _$ActiveSipFromJson(json);
-
   final String sipId;
   final double amount;
-  @JsonKey(fromJson: SipFrequency.fromApi)
   final SipFrequency frequency;
   final DateTime nextInstalmentDate;
 }
 
-@JsonSerializable()
 class NavPoint {
   const NavPoint({required this.date, required this.nav});
-
-  factory NavPoint.fromJson(Map<String, dynamic> json) =>
-      _$NavPointFromJson(json);
 
   final DateTime date;
   final double nav;

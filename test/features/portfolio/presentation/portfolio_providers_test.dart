@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/auth/domain/session.dart';
-import 'package:orbit_investor/features/portfolio/application/portfolio_providers.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
-import 'package:orbit_investor/features/portfolio/domain/holdings_view.dart';
-import 'package:orbit_investor/features/portfolio/domain/scheme_details.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/features/auth/domain/entities/session.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
+import 'package:orbit_investor/features/portfolio/di.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/holdings_view.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/scheme_details.dart';
+import 'package:orbit_investor/features/portfolio/presentation/providers/portfolio_providers.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/test_overrides.dart';
 
 void main() {
   late FakePortfolioRepository repo;
@@ -81,10 +81,10 @@ void main() {
     final c = makeContainer();
     c.listen(holdingsProvider, (_, _) {});
     await c.read(holdingsProvider.future);
-    repo.holdingsScript = Script.error(const ServerException(500));
+    repo.holdingsScript = Script.error(const ServerFailure(500));
     await c.read(portfolioControllerProvider.notifier).refresh();
     expect(repo.holdingsCalls, 2);
-    expect(c.read(holdingsProvider).error, isA<ServerException>());
+    expect(c.read(holdingsProvider).error, isA<ServerFailure>());
   });
 
   test('POR-05: visible holdings follow the sort and filter', () async {
@@ -138,7 +138,7 @@ void main() {
         c.read(
           schemeDetailsProvider((schemeCode: 'S999', folioNumber: null)).future,
         ),
-        throwsA(isA<NotFoundException>()),
+        throwsA(isA<NotFoundFailure>()),
       );
       sub.close();
       expect(repo.schemeRequests, isEmpty);

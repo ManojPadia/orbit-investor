@@ -2,21 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/enums/api_enums.dart';
-import '../../../core/format/formatters.dart';
-import '../../../core/network/api_exception.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/state_views.dart';
-import '../application/portfolio_providers.dart';
-import '../domain/scheme_details.dart';
-import 'widgets/category_tag.dart';
-import 'widgets/nav_history_chart.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/domain/failures.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../domain/entities/scheme_details.dart';
+import '../providers/portfolio_providers.dart';
+import '../widgets/category_tag.dart';
+import '../widgets/nav_history_chart.dart';
 
 /// SCR-06 Scheme Details, pushed on the Portfolio tab's stack (SCH-01..04).
 class SchemeDetailsScreen extends ConsumerWidget {
@@ -39,7 +40,7 @@ class SchemeDetailsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text(AppStrings.schemeDetailsTitle)),
       // SCH-04: a scheme not held in this folio gets its own message and a
       // way back; Retry cannot help.
-      body: value.error is NotFoundException
+      body: value.error is NotFoundFailure
           ? NotFoundView(
               title: AppStrings.schemeNotFound,
               message: AppStrings.schemeNotFoundMessage,

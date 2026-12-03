@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/features/portfolio/domain/holdings_view.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/holdings_view.dart';
 
-import '../../helpers/home_fakes.dart';
+import '../../../helpers/home_fakes.dart';
 
 void main() {
   final rows = [

@@ -5,12 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:orbit_investor/core/constants/app_constants.dart';
-import 'package:orbit_investor/core/network/api_client.dart';
-import 'package:orbit_investor/core/network/api_endpoints.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/network/mock/mock_backend.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
+import 'package:orbit_investor/core/data/network/api_client.dart';
+import 'package:orbit_investor/core/data/network/api_endpoints.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_backend.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/features/portfolio/data/datasources/portfolio_remote_data_source.dart';
+import 'package:orbit_investor/features/portfolio/data/repositories/portfolio_repository_impl.dart';
+import 'package:orbit_investor/features/portfolio/domain/repositories/portfolio_repository.dart';
 
 void main() {
   late DioAdapter adapter;
@@ -39,7 +41,10 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://test'));
     adapter = DioAdapter(dio: dio);
     cache = InMemoryCacheStore();
-    repo = ApiPortfolioRepository(ApiClient(dio), cache);
+    repo = PortfolioRepositoryImpl(
+      PortfolioRemoteDataSourceImpl(ApiClient(dio)),
+      cache,
+    );
   });
 
   test('parses the summary and caches the raw response', () async {
@@ -67,17 +72,17 @@ void main() {
     expect(r.data.currentValue, 510279.27);
   });
 
-  test('a server error without a cache is a ServerException', () {
+  test('a server error without a cache is a ServerFailure', () {
     adapter.onGet(ApiEndpoints.portfolioSummary, (s) => s.reply(503, {}));
-    expect(repo.fetchSummary(), throwsA(isA<ServerException>()));
+    expect(repo.fetchSummary(), throwsA(isA<ServerFailure>()));
   });
 
-  test('a malformed body is an InvalidResponseException', () {
+  test('a malformed body is an InvalidResponseFailure', () {
     adapter.onGet(
       ApiEndpoints.portfolioSummary,
       (s) => s.reply(200, {'asOnDate': 5}),
     );
-    expect(repo.fetchSummary(), throwsA(isA<InvalidResponseException>()));
+    expect(repo.fetchSummary(), throwsA(isA<InvalidResponseFailure>()));
   });
 
   group('holdings and scheme details', () {
@@ -131,7 +136,7 @@ void main() {
       // SCH-04: not held in that folio.
       await expectLater(
         repo.fetchScheme(schemeCode: 'S101', folioNumber: '999'),
-        throwsA(isA<NotFoundException>()),
+        throwsA(isA<NotFoundFailure>()),
       );
     });
   });

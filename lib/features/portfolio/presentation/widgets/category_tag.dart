@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/enums/api_enums.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
 
 /// The asset category with its sub-category (`EQUITY · LARGE CAP`), in the
 /// category's chart colour. Used on holding cards and the scheme header.

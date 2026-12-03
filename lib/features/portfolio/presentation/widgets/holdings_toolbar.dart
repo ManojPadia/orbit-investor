@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/choice_chip_row.dart';
-import '../../application/portfolio_providers.dart';
-import '../../domain/holdings_view.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/choice_chip_row.dart';
+import '../../domain/entities/holdings_view.dart';
+import '../portfolio_labels.dart';
+import '../providers/portfolio_providers.dart';
 
 /// POR-05: category filter chips and the sort menu. Only reorders and hides
 /// rows on the device; the totals card is never affected.
