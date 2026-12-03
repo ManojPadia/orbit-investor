@@ -7,8 +7,10 @@ Mutual Fund**. Investors log in and see their portfolio, SIPs and
 transactions, and can plan investments with a SIP / lumpsum calculator.
 
 The app focuses on engineering quality, not just screens:
-- **Layers:** each feature is split into domain, data, application and
-  presentation layers.
+- **Clean Architecture:** each feature has domain (entities, repository
+  contracts, use cases), data (JSON models, data sources, repository
+  implementations) and presentation layers, wired in one `di.dart`. A test
+  enforces the dependency rules.
 - **State:** Riverpod controllers hold all state; widgets contain no logic
   and there is no `setState`.
 - **Networking:** all data goes through a real Dio pipeline with typed
@@ -17,7 +19,7 @@ The app focuses on engineering quality, not just screens:
   network is down.
 - **Security:** the session token is kept in secure storage, and nothing
   sensitive is ever logged.
-- **Tests:** 387 tests with 94% line coverage.
+- **Tests:** 444 tests with 95% line coverage.
 
 > All data is fictional and comes from `assets/mock/`.
 
@@ -122,28 +124,55 @@ available in debug builds, or in a release build made with
 
 ## Architecture
 
+Clean Architecture, feature-first. Dependencies point inward, toward the
+domain:
+
 ```
-lib/
-  main.dart        composition root: Hive, keystore, restore session, ProviderScope
-  app/             OrbitApp, go_router (auth redirect, tab shell), Back policy
-  core/            shared and feature-agnostic; never imports a feature
-    constants/     AppStrings, AppConstants, app_dimens, AppKeys
-    network/       ApiClient, sealed ApiException, error mapper, networkFirst, mock server
-    storage/       SecureStore (keystore), CacheStore (encrypted Hive)
-    format/        Fmt — the one place numbers and dates become text
-    enums/         API enums with labels and an "Other" fallback
-    theme/ widgets/ logging/ dev/
-  features/
-    auth/ home/ portfolio/ sips/ transactions/ calculator/
-      domain/        models (json_serializable), enums, pure rules — no Flutter
-      data/          repositories behind interfaces
-      application/   Riverpod Notifier / AsyncNotifier controllers
-      presentation/  screens and widgets only
+presentation ──► domain ◄── data
+      ▲                       ▲
+      └── di.dart (composition root) ──┘
 ```
 
-- **Dependencies point inward:** presentation → application → data → domain.
-  Widgets render state and forward user intent to a controller method.
-  Validation, paging and session rules live in controllers and pure Dart.
+```
+lib/
+  main.dart          composition root: Hive, keystore, restore session, ProviderScope
+  app/               OrbitApp, go_router, Back policy, auth interceptor wiring, dev sheet
+  core/              shared and feature-agnostic; never imports a feature
+    domain/          Failure (sealed), Fetched<T>, UseCase<T, P>, shared enums: plain Dart
+    data/            ApiClient, error mapper, networkFirst, API enum codes,
+                     SecureStore, encrypted CacheStore, mock server
+    presentation/    widgets, theme, Fmt, failure messages, enum labels
+    constants/ logging/ providers.dart (infrastructure wiring)
+  features/
+    auth/ portfolio/ sips/ transactions/   (calculator and home have no data layer)
+      domain/
+        entities/      plain immutable classes and their rules (isDueSoon, canChart…)
+        repositories/  abstract contracts, e.g. PortfolioRepository
+        usecases/      one action each: Login, GetHoldings, GetTransactionPage…
+      data/
+        models/        json_serializable models with toEntity()
+        datasources/   remote (ApiClient) and local (keystore) data sources
+        repositories/  implementations of the domain contracts (network-first + cache)
+      presentation/
+        providers/     Riverpod Notifier / AsyncNotifier controllers: call use cases only
+        screens/ widgets/
+      di.dart          data source → repository → use case providers
+```
+
+- **The domain knows nothing outside itself.** Entities, contracts and use
+  cases are plain Dart: no Flutter, Riverpod, Dio or JSON. API codes live in
+  data (`api_enum_codec.dart`), and user-facing text lives in presentation
+  (`failure_messages.dart`, `enum_labels.dart`, validator messages).
+- **Data implements the domain's contracts.** JSON is parsed into models in
+  `data/models`, and models become entities in the repository, so nothing
+  above data sees the wire format. Every failure becomes a typed `Failure`.
+- **Presentation calls use cases, never repositories.** Controllers read
+  use-case providers from `di.dart`; widgets render state and forward user
+  intent to a controller method.
+- **`di.dart` is each feature's composition root:** the only feature file
+  that imports both data and domain. Tests override any provider in it.
+- **The rules are tested:** `test/architecture/layer_rules_test.dart` reads
+  every import in `lib/` and fails on any that points the wrong way.
 - **Four states everywhere:** every API-driven view uses one
   `AsyncValueView`, which shows a skeleton or spinner, the data, an empty
   view, or a friendly error with Retry. Riverpod's auto-retry is off, so
@@ -152,8 +181,6 @@ lib/
   Sub-screens (history, details) are auto-disposed, so they open fresh.
 - **Concurrent loading:** Home's three sections are separate providers. They
   load at the same time and fail on their own.
-- **Swappable dependencies:** everything is reached through providers and
-  interfaces, so tests can override any of it.
 
 See [`docs/design.md`](docs/design.md) for the diagrams.
 
@@ -196,11 +223,12 @@ Base URL: `https://api.orbit-mf.mock/v1`. Every endpoint except login needs
 add 500 `INTERNAL_ERROR`, 503 `UNAVAILABLE`, connection errors and
 timeouts.
 
-**How the app maps errors:** every failure becomes one case of a sealed
-`ApiException`: `NoInternet`, `Timeout`, `Server`, `NotFound`,
-`InvalidCredentials`, `Unauthorized`, `InvalidResponse` or `Unknown`. The UI
-only ever shows that case's `userMessage`. Raw exception text and stack
-traces are never displayed.
+**How the app maps errors:** the data layer turns every failure into one
+case of the domain's sealed `Failure`: `NoInternet`, `Timeout`, `Server`,
+`NotFound`, `InvalidCredentials`, `Unauthorized`, `BadRequest`, `Forbidden`,
+`TooManyRequests`, `InvalidResponse` or `Unknown`. Presentation maps each
+case to a friendly message (`failure_messages.dart`); raw exception text and
+stack traces are never displayed.
 
 **Mock data:** `tool/generate_mock_data.dart` derives every total from the
 rows, so IDs and totals always agree. There are 4 schemes in 2 folios, 3
@@ -307,7 +335,7 @@ are in memory only, so they do not survive a relaunch).
   - Why: Interceptors (auth, mock server), timeouts, typed error kinds
 - **JSON**
   - Library: `json_serializable`
-  - Why: Generated, checked `fromJson`: no unchecked casts, and a bad field becomes `InvalidResponseException`
+  - Why: Generated, checked `fromJson`: no unchecked casts, and a bad field becomes `InvalidResponseFailure`. Used only on data-layer models
 - **Offline cache**
   - Library: `hive_ce`
   - Why: A fast key-value store with built-in AES-256; the maintained fork of Hive
@@ -348,7 +376,7 @@ Trade-offs:
 ## Test coverage
 
 ```bash
-flutter test                 # 413 tests
+flutter test                 # 444 tests
 flutter test --coverage      # writes coverage/lcov.info
 ```
 
@@ -365,8 +393,10 @@ controllers. Only the keystore and Hive are swapped for in-memory versions.
 - **Calculator (CAL-06)** — All six reference cases from the brief, checked to the rupee as formatted text (`₹23,23,391`). Annuity-due maths, full precision until display, largest inputs
 - **Validation** — Login and calculator rules with the brief's exact messages (`Enter an amount between ₹500 and ₹1,00,000`), boundaries, non-numeric input, more than 2 decimals
 - **Formatting** — `₹5,10,273.22`, `+14.67%` / `−3.10%`, `16 Nov 2026`, NAV 4 dp, units 3 dp, whole rupees, compact axis labels
-- **Enums & JSON** — Every API enum maps to a label, unknown values show "Other". Each model parses the real mock responses. Null fields, unknown enums, wrong types and malformed bodies become `InvalidResponseException`, never a crash
-- **Repository contract** — `test/data/repository_contract_test.dart` runs **every read endpoint** (summary, holdings, scheme, SIPs, transaction page, transaction details) through success, offline, timeout, 500, 503, 404, 401, wrong JSON shape and a non-JSON body. Each failure becomes the right typed error, and only offline / timeout / 5xx fall back to the cache. 404, 401 and bad bodies are never hidden by an old copy. Login gets the same matrix in `auth_repository_test`
+- **Enums & JSON** — Every API enum maps to a label, unknown values show "Other". Each model parses the real mock responses. Null fields, unknown enums, wrong types and malformed bodies become `InvalidResponseFailure`, never a crash
+- **Repository contract** — `test/core/data/repository_contract_test.dart` runs **every read endpoint** (summary, holdings, scheme, SIPs, transaction page, transaction details) through success, offline, timeout, 500, 503, 404, 401, wrong JSON shape and a non-JSON body. Each failure becomes the right typed error, and only offline / timeout / 5xx fall back to the cache. 404, 401 and bad bodies are never hidden by an old copy. Login gets the same matrix in `auth_repository_impl_test`
+- **Architecture** — `layer_rules_test` checks every import in `lib/` against the dependency rules: domain is plain Dart, presentation never imports data, only composition roots wire data in, and json_annotation stays in the data layer
+- **Use cases** — Each use case is tested against a `mocktail` mock of its repository contract: `Login` trims the username and never sends input that breaks the rules, `GetRecentTransactions` asks for page 1 at the Home size and keeps the offline flag
 - **Error messages** — Each error type has a friendly message and a Retry decision. Raw exception text is never shown
 - **Offline & security** — Real Hive in a temp folder: the `.hive` file holds no readable amount, name, folio or field name. A lost or damaged key gives an empty working cache instead of a crash at launch. Logout, expiry and an expired session found at startup each wipe the token and the cache. The session round-trips through the keystore, and an unreadable session is wiped
 - **Controllers** — Login: no duplicate submit, invalid input never sent, friendly errors. Pagination: pages appended in order, no page requested twice, a page-2 failure keeps the rows and Retry recovers, end of list, refresh, filters, rows that shifted between pages not shown twice. Home sections, portfolio sort and filter, calculator per-mode inputs
@@ -379,13 +409,13 @@ Line coverage excludes generated `*.g.dart` files.
 
 | Layer | Lines |
 |---|---|
-| **Overall** | **94.3%** (2,689 / 2,853) |
-| Overall without the developer settings sheet | 95.8% |
-| `features/*/domain` (models, calculator, validators) | 97–100% |
-| `features/*/data` (repositories, session storage) | 100% |
-| `features/*/application` (controllers) | 88–100% |
-| `features/*/presentation` | 94–100% |
-| `core/network` (client, error mapping, cache fallback, mock server) | 92% |
+| **Overall** | **95.4%** (3,215 / 3,369) |
+| `features/*/domain` (entities, contracts, use cases, validators, calculator) | 98.4% |
+| `features/*/data` (models, data sources, repositories) | 99.5% |
+| `features/*/presentation` (controllers, screens, widgets) | 97.1% |
+| `core/domain` (failures, `Fetched`, enums) | 100% |
+| `core/data` (client, error mapping, cache fallback, mock server) | 86.2% |
+| `core/presentation` | 96.7% |
 
 **Not covered, on purpose:**
 - The debug-only developer settings sheet, which is a demo tool.

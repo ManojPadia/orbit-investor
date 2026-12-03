@@ -15,53 +15,71 @@ transaction paging behaves.
 
 ## 1. Layered architecture
 
-Each feature has its own layers under `lib/features/<feature>/`. Arrows
-point the way imports go: always inward. Shared code lives in `lib/core/`,
-which never imports a feature. `lib/app/` and `main.dart` wire everything
-together.
+Clean Architecture, one set of layers per feature under
+`lib/features/<feature>/`. Arrows point the way imports go: always inward,
+toward the domain. The domain declares what it needs (repository contracts);
+the data layer implements it; each feature's `di.dart` wires the two
+together. Shared code lives in `lib/core/`, split the same way, and never
+imports a feature. `test/architecture/layer_rules_test.dart` fails the build
+if any import points the wrong way.
 
 ```mermaid
 flowchart TB
-  subgraph APP["lib/app + main.dart (composition root)"]
-    MAIN["main.dart<br/>Hive, keystore, restore session, ProviderScope"]
-    ROUTER["router.dart<br/>go_router, auth redirect, tab shell"]
+  subgraph APP["lib/app + main.dart (app composition root)"]
+    MAIN["main.dart<br/>Hive, keystore, RestoreSession, ProviderScope"]
+    ROUTER["router.dart · app_interceptors.dart<br/>go_router, auth redirect, auth interceptor wiring"]
   end
 
   subgraph FEATURE["lib/features/&lt;feature&gt;"]
-    P["presentation<br/>screens and widgets<br/>(render state, forward intent)"]
-    A["application<br/>Riverpod Notifier / AsyncNotifier<br/>(state, validation, orchestration)"]
-    D["data<br/>repositories<br/>(API + encrypted cache)"]
-    M["domain<br/>models, enums, pure rules<br/>(no Flutter imports)"]
-    P --> A --> D --> M
-    A --> M
-    P --> M
+    P["presentation<br/>providers/ (Notifiers) · screens/ · widgets/<br/>render state, call use cases"]
+    DI["di.dart<br/>composition root<br/>data source → repository → use case"]
+    subgraph DOMAIN["domain (plain Dart)"]
+      UC["usecases/<br/>Login, GetHoldings, GetTransactionPage…"]
+      RC["repositories/<br/>abstract contracts"]
+      E["entities/<br/>immutable classes + rules"]
+    end
+    subgraph DATA["data"]
+      RI["repositories/<br/>…RepositoryImpl"]
+      DS["datasources/<br/>remote (ApiClient) · local (keystore)"]
+      MD["models/<br/>json_serializable + toEntity()"]
+    end
+    P --> UC
+    P --> E
+    P --> DI
+    DI --> RI
+    DI --> UC
+    UC --> RC
+    UC --> E
+    RI -. implements .-> RC
+    RI --> DS
+    RI --> MD
+    MD --> E
   end
 
   subgraph CORE["lib/core (feature-agnostic)"]
-    NET["network<br/>ApiClient, ApiException,<br/>error mapper, mock server"]
-    STORE["storage<br/>SecureStore, CacheStore"]
-    UI["widgets, theme, Fmt,<br/>constants, AppLogger"]
+    CD["core/domain<br/>Failure, Fetched, UseCase, enums"]
+    CDATA["core/data<br/>ApiClient, error mapper, networkFirst,<br/>enum codec, SecureStore, CacheStore, mock server"]
+    CP["core/presentation<br/>widgets, theme, Fmt,<br/>failure messages, enum labels"]
   end
 
   APP --> FEATURE
-  D --> NET
-  D --> STORE
-  P --> UI
-  A --> STORE
+  DOMAIN --> CD
+  DATA --> CDATA
+  P --> CP
 ```
 
-- **presentation**
-  - Holds: Screens and small widgets that `ref.watch` state (often a `select` slice) and call controller methods
-  - Never: Business logic, `setState`, formatting, hard-coded strings
-- **application**
-  - Holds: `Notifier` / `AsyncNotifier` controllers and derived providers
-  - Never: Dio types, widgets
-- **data**
-  - Holds: Repositories behind interfaces; `networkFirst` + `CacheStore`
-  - Never: Raw exceptions leaking upward
 - **domain**
-  - Holds: `json_serializable` models, enums with an "Other" fallback, calculator, validators
-  - Never: Flutter imports
+  - Holds: Entities and their rules, repository contracts, use cases (`UseCase<T, P>`), validators that return error enums
+  - Never: Flutter, Riverpod, Dio, `json_annotation`, user-facing text, anything from data or presentation
+- **data**
+  - Holds: `json_serializable` models with `toEntity()`, remote and local data sources, repository implementations (`networkFirst` + `CacheStore`)
+  - Never: Raw exceptions leaking upward (every failure is a typed `Failure`), widgets, Riverpod
+- **presentation**
+  - Holds: `Notifier` / `AsyncNotifier` controllers that call use cases, screens and small widgets that `ref.watch` state (often a `select` slice), the wording of failures, enums and validation errors
+  - Never: Imports from `data/`, business rules, `setState`, hard-coded strings
+- **di.dart**
+  - Holds: Riverpod providers that build each data source, repository and use case
+  - Never: Logic: it only wires
 
 ---
 
@@ -110,19 +128,22 @@ backend would use.
 ```mermaid
 flowchart LR
   W["Widget<br/>ref.watch"] --> N["Notifier /<br/>FutureProvider"]
-  N --> R["Repository"]
+  N --> U["Use case"]
+  U --> R["RepositoryImpl"]
   R --> NF{{"networkFirst()"}}
-  NF --> AC["ApiClient<br/>get / post + parser"]
+  NF --> RDS["Remote data source"]
+  RDS --> AC["ApiClient"]
   AC --> DIO["Dio<br/>timeouts"]
   DIO --> AI["AuthInterceptor<br/>Bearer token,<br/>401 → expire session"]
   AI --> MI["MockApiInterceptor<br/>latency, connectivity,<br/>simulated failures"]
   MI --> MB[("MockBackend<br/>assets/mock/*.json")]
 
   MB -. "JSON / 4xx / 5xx" .-> AC
-  AC -. "Model, or a typed ApiException" .-> NF
+  AC -. "JSON body, or a typed Failure" .-> NF
   NF -- "success: store raw JSON" --> C[("Encrypted Hive cache<br/>AES-256, key in keystore")]
   NF -- "offline / timeout / 5xx:<br/>read cached copy" --> C
-  NF -. "Fetched(data, cachedAt?)" .-> N
+  NF -. "JSON → Model → entity:<br/>Fetched(entity, cachedAt?)" .-> U
+  U -.-> N
   N -. "AsyncValue: loading /<br/>data / empty / error" .-> W
 ```
 
@@ -130,7 +151,7 @@ flowchart LR
 flowchart TB
   START(["Repository read"]) --> FETCH["Request + parse"]
   FETCH -->|ok| SAVE["Write raw JSON to cache"] --> FRESH(["Fetched(data)<br/>no banner"])
-  FETCH -->|fails| MAP["mapError → ApiException"]
+  FETCH -->|fails| MAP["mapError → Failure"]
   MAP --> Q{"Offline, timeout<br/>or 5xx?"}
   Q -->|no: 401, 404,<br/>invalid response| ERR(["Throw: error view<br/>or not-found view"])
   Q -->|yes| HAS{"Cached copy<br/>readable?"}
@@ -148,6 +169,7 @@ sequenceDiagram
   actor U as User
   participant LS as LoginScreen
   participant LC as LoginController
+  participant UC as Login (use case)
   participant AR as AuthRepository
   participant API as Dio + MockBackend
   participant SC as SessionController
@@ -157,19 +179,21 @@ sequenceDiagram
 
   U->>LS: Enter username + password, tap Log in
   LS->>LC: submit(username, password)
-  LC->>LC: Ignore if already submitting. Trim and validate again
-  LC->>AR: login(clean username, password)
+  LC->>LC: Ignore if already submitting or input breaks the rules
+  LC->>UC: Login(LoginParams)
+  UC->>UC: Trim and validate again (domain rules)
+  UC->>AR: login(clean username, password)
   AR->>API: POST /auth/login (credentials in the body only)
   alt Wrong credentials
     API-->>AR: 401 INVALID_CREDENTIALS
-    AR-->>LC: InvalidCredentialsException
+    AR-->>LC: InvalidCredentialsFailure
     LC-->>LS: "Invalid username or password" (password field cleared)
   else Success
     API-->>AR: 200 {token, expiresAt, investor}
-    AR-->>LC: Session
+    AR-->>LC: Session (entity)
     LC->>SC: signIn(session)
-    SC->>CS: clear() (no data from an earlier session)
-    SC->>KS: save token, expiry, investor (never the password)
+    SC->>CS: StartSession: clear() (no data from an earlier session)
+    SC->>KS: StartSession: save token, expiry, investor (never the password)
     SC->>SC: start expiry timer
     SC-->>RT: Authenticated
     RT-->>U: replace /login with /home (Back cannot return)
@@ -177,17 +201,17 @@ sequenceDiagram
 
   Note over SC,RT: Later, the session ends
   alt Token expires (timer) or any API call returns 401
-    SC->>KS: delete session
+    SC->>KS: EndSession: delete session
     SC->>CS: clear()
     SC-->>RT: Unauthenticated(sessionExpired)
     RT-->>U: /login with "Your session has expired"
   else User taps Logout
-    SC->>KS: delete session
+    SC->>KS: EndSession: delete session
     SC->>CS: clear()
     RT-->>U: /login
   end
 
-  Note over SC,KS: On launch, main.dart restores the session from the keystore.<br/>If it is still valid, the user goes straight to Home.<br/>If it has expired, the session and the cache are wiped.
+  Note over SC,KS: On launch, main.dart runs RestoreSession against the keystore.<br/>If it is still valid, the user goes straight to Home.<br/>If it has expired, the session and the cache are wiped.
 ```
 
 ---
