@@ -1,13 +1,8 @@
-import 'package:json_annotation/json_annotation.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/domain/enums.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/enums/api_enums.dart';
-
-part 'sip.g.dart';
-
-/// `GET /sips/active` (brief 5.7). The count and monthly total come from the
-/// API's `summary` and are shown as-is (never summed on the device).
-@JsonSerializable()
+/// The investor's active SIPs (brief 5.7). The count and monthly total are
+/// the API's own figures, shown as-is (never summed on the device).
 class ActiveSips {
   const ActiveSips({
     required this.activeCount,
@@ -15,37 +10,15 @@ class ActiveSips {
     required this.sips,
   });
 
-  factory ActiveSips.fromJson(Map<String, dynamic> json) =>
-      _$ActiveSipsFromJson(json);
-
-  /// Without a summary the count falls back to the number of SIPs listed.
-  @JsonKey(readValue: _readActiveCount)
   final int activeCount;
-
-  @JsonKey(readValue: _readFromSummary, defaultValue: 0)
   final double totalMonthlyAmount;
 
   /// In API order: sorted by next instalment date (HOM-09).
-  @JsonKey(defaultValue: <Sip>[])
   final List<Sip> sips;
 
   bool get isEmpty => sips.isEmpty;
-
-  static Object? _readFromSummary(Map<dynamic, dynamic> json, String key) =>
-      switch (json['summary']) {
-        final Map<dynamic, dynamic> summary => summary[key],
-        _ => null,
-      };
-
-  static Object? _readActiveCount(Map<dynamic, dynamic> json, String _) =>
-      _readFromSummary(json, 'activeSipCount') ??
-      switch (json['sips']) {
-        final List<dynamic> sips => sips.length,
-        _ => 0,
-      };
 }
 
-@JsonSerializable()
 class Sip {
   const Sip({
     required this.sipId,
@@ -61,24 +34,19 @@ class Sip {
     required this.totalInstalments,
   });
 
-  factory Sip.fromJson(Map<String, dynamic> json) => _$SipFromJson(json);
-
   final String sipId;
   final String schemeCode;
   final String schemeName;
-  @JsonKey(defaultValue: '')
   final String folioNumber;
   final double amount;
 
-  /// COM-04: an unknown frequency becomes [SipFrequency.unknown].
-  @JsonKey(fromJson: SipFrequency.fromApi)
+  /// COM-04: an unknown frequency is [SipFrequency.unknown].
   final SipFrequency frequency;
   final DateTime? startDate;
 
   /// Null for an open-ended SIP.
   final DateTime? endDate;
   final DateTime nextInstalmentDate;
-  @JsonKey(defaultValue: 0)
   final int instalmentsPaid;
   final int? totalInstalments;
 

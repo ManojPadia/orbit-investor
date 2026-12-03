@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/format/formatters.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../domain/sip.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../domain/entities/sip.dart';
 
 /// A compact SIP card for horizontal lists (HOM-09): scheme name, instalment
 /// amount, frequency and next instalment date, plus a "Due soon" tag (HOM-11).
