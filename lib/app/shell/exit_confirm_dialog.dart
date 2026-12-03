@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_keys.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/widgets/confirm_dialog.dart';
+import '../../core/presentation/widgets/confirm_dialog.dart';
 
 /// NAV-04: asked when Back is pressed on the Home tab's root screen.
 class ExitConfirmDialog extends StatelessWidget {

@@ -19,7 +19,7 @@ abstract final class AppStrings {
   static String offlineSavedAt(String savedAt) =>
       'Offline · showing saved data from $savedAt';
 
-  // Errors (shown via ApiException.userMessage).
+  // Errors (shown via Failure.userMessage).
   static const errorNoInternet =
       'No internet connection. Check your connection and try again.';
   static const errorTimeout =

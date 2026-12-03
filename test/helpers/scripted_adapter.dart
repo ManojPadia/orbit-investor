@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:orbit_investor/core/network/mock/mock_backend.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_backend.dart';
 
 import 'test_overrides.dart';
 

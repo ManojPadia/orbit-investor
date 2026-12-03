@@ -5,12 +5,12 @@ import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/core/theme/app_text_styles.dart';
-import 'package:orbit_investor/core/storage/secure_store.dart';
-import 'package:orbit_investor/core/widgets/common_widgets.dart';
-import 'package:orbit_investor/core/widgets/state_views.dart';
-import 'package:orbit_investor/features/auth/domain/session.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/data/storage/secure_store.dart';
+import 'package:orbit_investor/core/presentation/theme/app_text_styles.dart';
+import 'package:orbit_investor/core/presentation/widgets/common_widgets.dart';
+import 'package:orbit_investor/core/presentation/widgets/state_views.dart';
+import 'package:orbit_investor/features/auth/domain/entities/session.dart';
 import 'package:orbit_investor/features/portfolio/presentation/widgets/holding_card.dart';
 
 import '../helpers/test_overrides.dart';

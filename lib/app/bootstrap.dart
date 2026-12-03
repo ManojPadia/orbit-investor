@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import '../core/data/storage/cache_store.dart';
+import '../core/data/storage/install_marker.dart';
+import '../core/data/storage/secure_store.dart';
 import '../core/logging/app_logger.dart';
-import '../core/storage/cache_store.dart';
-import '../core/storage/install_marker.dart';
-import '../core/storage/secure_store.dart';
 
 /// Prepares Hive's directory. Never throws: if it fails, the cache falls back
 /// to memory and the fresh-install check is skipped (see below).

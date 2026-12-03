@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
-import '../core/lifecycle/app_lifecycle.dart';
-import '../core/theme/app_theme.dart';
-import '../core/widgets/privacy_cover.dart';
+import '../core/presentation/lifecycle/app_lifecycle.dart';
+import '../core/presentation/theme/app_theme.dart';
+import '../core/presentation/widgets/privacy_cover.dart';
 import 'router.dart';
 
 class OrbitApp extends ConsumerWidget {

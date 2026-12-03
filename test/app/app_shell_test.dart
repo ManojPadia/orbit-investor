@@ -7,11 +7,11 @@ import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/app/shell/exit_confirm_dialog.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/features/home/presentation/home_screen.dart';
-import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
+import 'package:orbit_investor/features/home/presentation/screens/home_screen.dart';
+import 'package:orbit_investor/features/portfolio/presentation/screens/portfolio_screen.dart';
 import 'package:orbit_investor/features/portfolio/presentation/widgets/holding_card.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_details_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_history_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
 
 import '../helpers/test_overrides.dart';

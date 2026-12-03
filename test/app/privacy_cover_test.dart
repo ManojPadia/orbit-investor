@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
-import 'package:orbit_investor/features/home/presentation/home_screen.dart';
+import 'package:orbit_investor/features/home/presentation/screens/home_screen.dart';
 
 import '../helpers/test_overrides.dart';
 

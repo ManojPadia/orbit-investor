@@ -5,7 +5,7 @@ import 'package:orbit_investor/app/route_not_found_screen.dart';
 import 'package:orbit_investor/app/router.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/features/home/presentation/home_screen.dart';
+import 'package:orbit_investor/features/home/presentation/screens/home_screen.dart';
 
 import '../helpers/test_overrides.dart';
 

@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'constants/app_constants.dart';
-import 'network/api_client.dart';
-import 'network/api_endpoints.dart';
-import 'network/mock/mock_api_interceptor.dart';
-import 'network/mock/mock_backend.dart';
-import 'network/mock/mock_server_config.dart';
-import 'storage/cache_store.dart';
-import 'storage/secure_store.dart';
+import 'data/network/api_client.dart';
+import 'data/network/api_endpoints.dart';
+import 'data/network/mock/mock_api_interceptor.dart';
+import 'data/network/mock/mock_backend.dart';
+import 'data/network/mock/mock_server_config.dart';
+import 'data/storage/cache_store.dart';
+import 'data/storage/secure_store.dart';
 
 /// App-wide infrastructure providers. Features depend on these, never on
 /// concrete classes, so tests can override any of them.

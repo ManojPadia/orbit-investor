@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/constants/app_keys.dart';
 import '../core/constants/app_strings.dart';
-import '../core/widgets/state_views.dart';
+import '../core/presentation/widgets/state_views.dart';
 import 'routes.dart';
 
 /// Shown for a location no route matches (a bad deep link, a mistyped path).

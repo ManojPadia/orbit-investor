@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/bootstrap.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/core/storage/install_marker.dart';
-import 'package:orbit_investor/core/storage/secure_store.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/data/storage/install_marker.dart';
+import 'package:orbit_investor/core/data/storage/secure_store.dart';
 
 void main() {
   group('openCacheSafely', () {
