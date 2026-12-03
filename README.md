@@ -1,5 +1,7 @@
 # Orbit Investor
 
+[![CI](https://github.com/ManojPadia/orbit-investor/actions/workflows/ci.yml/badge.svg)](https://github.com/ManojPadia/orbit-investor/actions/workflows/ci.yml)
+
 A Flutter prototype of a mutual-fund tracker for the fictional **Orbit
 Mutual Fund**. Investors log in and see their portfolio, SIPs and
 transactions, and can plan investments with a SIP / lumpsum calculator.
@@ -346,7 +348,7 @@ Trade-offs:
 ## Test coverage
 
 ```bash
-flutter test                 # 387 tests
+flutter test                 # 413 tests
 flutter test --coverage      # writes coverage/lcov.info
 ```
 
