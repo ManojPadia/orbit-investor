@@ -12,6 +12,7 @@ import '../features/portfolio/presentation/scheme_details_screen.dart';
 import '../features/transactions/domain/transaction.dart';
 import '../features/transactions/presentation/transaction_details_screen.dart';
 import '../features/transactions/presentation/transaction_history_screen.dart';
+import 'route_not_found_screen.dart';
 import 'routes.dart';
 import 'shell/app_shell.dart';
 
@@ -40,6 +41,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: Routes.home,
     refreshListenable: authChanges,
+    // Never go_router's default error page: it shows the raw exception.
+    errorBuilder: (context, state) => const RouteNotFoundScreen(),
     redirect: (context, state) {
       final signedIn = authChanges.value is Authenticated;
       final atLogin = state.matchedLocation == Routes.login;

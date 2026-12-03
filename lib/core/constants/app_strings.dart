@@ -150,6 +150,12 @@ abstract final class AppStrings {
   static const transactionNotFoundMessage =
       'We could not find this transaction. It may have been removed.';
   static const goBack = 'Go back';
+
+  // Unknown route (a bad deep link or a mistyped path).
+  static const pageNotFound = 'Page not found';
+  static const pageNotFoundMessage =
+      'This page does not exist. It may have moved.';
+  static const goHome = 'Go to Home';
   static const failureReason = 'Failure reason';
   static const detailsSchemeSection = 'Scheme';
   static const detailsTransactionSection = 'Transaction';

@@ -185,12 +185,14 @@ class NotFoundView extends StatelessWidget {
     required this.message,
     required this.onBack,
     this.backKey,
+    this.backLabel = AppStrings.goBack,
   });
 
   final String title;
   final String message;
   final VoidCallback onBack;
   final Key? backKey;
+  final String backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +220,7 @@ class NotFoundView extends StatelessWidget {
               key: backKey,
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back),
-              label: const Text(AppStrings.goBack),
+              label: Text(backLabel),
             ),
           ],
         ),
