@@ -6,6 +6,7 @@ import '../../../core/constants/app_keys.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/dev/dev_settings_sheet.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/domain/session.dart';
 import '../application/home_providers.dart';
@@ -56,8 +57,7 @@ class HomeScreen extends ConsumerWidget {
             key: AppKeys.logout,
             tooltip: AppStrings.logout,
             icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(sessionControllerProvider.notifier).logout(),
+            onPressed: () => _confirmLogout(context, ref),
           ),
         ],
       ),
@@ -88,6 +88,23 @@ class HomeScreen extends ConsumerWidget {
 
 /// "Offline · showing saved data from …" when any section came from the
 /// encrypted cache.
+/// Logging out wipes the offline cache, so one stray tap should not do it.
+Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+  final confirmed = await ConfirmDialog.show(
+    context,
+    const ConfirmDialog(
+      title: AppStrings.logoutTitle,
+      message: AppStrings.logoutMessage,
+      confirmLabel: AppStrings.logout,
+      cancelKey: AppKeys.logoutCancel,
+      confirmKey: AppKeys.logoutConfirm,
+    ),
+  );
+  if (confirmed && context.mounted) {
+    await ref.read(sessionControllerProvider.notifier).logout();
+  }
+}
+
 class _OfflineNotice extends ConsumerWidget {
   const _OfflineNotice();
 

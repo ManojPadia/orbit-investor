@@ -76,6 +76,9 @@ abstract final class AppStrings {
   // Home (SCR-02).
   static String greeting(String name) => 'Hello, $name';
   static const logout = 'Log out';
+  static const logoutTitle = 'Log out?';
+  static const logoutMessage =
+      'You will need to log in again to see your portfolio.';
 
   // A · Portfolio summary (HOM-01..05).
   static const portfolioSummaryTitle = 'Portfolio Summary';

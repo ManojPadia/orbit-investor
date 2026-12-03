@@ -102,6 +102,8 @@ void main() {
 
     await tester.tap(find.byKey(AppKeys.logout));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.logoutConfirm));
+    await tester.pumpAndSettle();
     expect(cache.entries, isEmpty);
     expect(secure.values[SecureKeys.sessionToken], isNull);
     await kill(tester);

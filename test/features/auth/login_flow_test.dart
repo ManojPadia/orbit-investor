@@ -144,6 +144,8 @@ void main() {
 
     await tester.tap(find.byKey(AppKeys.logout));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.logoutConfirm));
+    await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(secure.values[SecureKeys.sessionToken], isNull);
     await tearDownApp(tester);

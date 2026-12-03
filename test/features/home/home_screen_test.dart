@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
+import 'package:orbit_investor/features/auth/application/session_controller.dart';
+import 'package:orbit_investor/features/auth/domain/session.dart';
 import 'package:orbit_investor/core/format/formatters.dart';
 import 'package:orbit_investor/core/network/api_exception.dart';
 import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
@@ -299,6 +301,30 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect((f.p.calls, f.s.calls, f.t.calls), (2, 2, 2));
+    await tearDownApp(tester);
+  });
+
+  testWidgets('logout asks first; Cancel keeps the user signed in', (
+    tester,
+  ) async {
+    final container = await pumpHome(tester, extra: overridesFor(fakes()));
+
+    await tester.tap(find.byKey(AppKeys.logout));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.logoutTitle), findsOneWidget);
+    expect(find.text(AppStrings.logoutMessage), findsOneWidget);
+
+    await tester.tap(find.byKey(AppKeys.logoutCancel));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.logoutTitle), findsNothing);
+    expect(container.read(sessionControllerProvider), isA<Authenticated>());
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(AppKeys.logout));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppKeys.logoutConfirm));
+    await tester.pumpAndSettle();
+    expect(container.read(sessionControllerProvider), isA<Unauthenticated>());
     await tearDownApp(tester);
   });
 
