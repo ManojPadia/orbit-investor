@@ -24,8 +24,10 @@ class SessionController extends Notifier<AuthState> {
     final restored = ref.read(initialSessionProvider);
     if (restored == null) return const Unauthenticated();
     if (restored.isExpiredAt(DateTime.now())) {
-      // A stale session from a previous run: drop it quietly.
+      // A stale session from a previous run: drop it quietly, with the
+      // cached financial data it was allowed to see (brief 4.4).
       unawaited(ref.read(sessionStorageProvider).clear());
+      unawaited(ref.read(cacheStoreProvider).clear());
       return const Unauthenticated(sessionExpired: true);
     }
     _scheduleExpiry(restored);
@@ -37,7 +39,11 @@ class SessionController extends Notifier<AuthState> {
         Unauthenticated() => null,
       };
 
+  /// A fresh login always starts from an empty offline cache, so whatever
+  /// is left from an earlier session (e.g. its storage was unreadable at
+  /// startup) can never be shown to this user as "offline data".
   Future<void> signIn(Session session) async {
+    await ref.read(cacheStoreProvider).clear();
     await ref.read(sessionStorageProvider).save(session);
     _scheduleExpiry(session);
     state = Authenticated(session);

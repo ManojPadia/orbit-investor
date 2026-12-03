@@ -42,10 +42,16 @@ class ApiClient {
       return parse(response.data);
     } on Object catch (error) {
       final mapped = mapError(error);
-      // Only the path and the error *type* are logged - never bodies,
-      // amounts or credentials.
-      AppLogger.warn('Request failed: $path -> ${mapped.runtimeType}');
+      // Only the resource and the error *type* are logged - never bodies,
+      // amounts, credentials, or the ids inside the path.
+      AppLogger.warn(
+        'Request failed: ${_resource(path)} -> ${mapped.runtimeType}',
+      );
       throw mapped;
     }
   }
+
+  /// `/transactions/TXN26111801` → `transactions`: the endpoint, no ids.
+  static String _resource(String path) =>
+      Uri.parse(path).pathSegments.firstOrNull ?? '';
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hive_ce/hive.dart';
 
+import '../logging/app_logger.dart';
 import 'secure_store.dart';
 
 /// A cached API response and when it was saved.
@@ -38,19 +39,44 @@ class EncryptedHiveCacheStore implements CacheStore {
 
   static Future<EncryptedHiveCacheStore> open(SecureStore secureStore) async {
     final key = await _encryptionKey(secureStore);
-    final box = await Hive.openBox<String>(
-      boxName,
-      encryptionCipher: HiveAesCipher(key),
-    );
-    return EncryptedHiveCacheStore._(box);
+    try {
+      return EncryptedHiveCacheStore._(await _openBox(key));
+    } on HiveError {
+      // The box no longer matches the key (the keystore was reset, e.g. after
+      // a backup restore) or the file is damaged. It is only a cache of API
+      // responses, so start an empty one rather than failing at launch.
+      AppLogger.warn('Offline cache unreadable; starting a new one');
+      await Hive.deleteBoxFromDisk(boxName);
+      return EncryptedHiveCacheStore._(await _openBox(key));
+    }
   }
 
+  static Future<Box<String>> _openBox(List<int> key) =>
+      Hive.openBox<String>(boxName, encryptionCipher: HiveAesCipher(key));
+
+  /// AES-256 needs exactly 32 key bytes.
+  static const _keyLength = 32;
+
   static Future<List<int>> _encryptionKey(SecureStore store) async {
-    final existing = await store.read(SecureKeys.cacheEncryptionKey);
-    if (existing != null) return base64Url.decode(existing);
+    final existing = _decodeKey(
+      await store.read(SecureKeys.cacheEncryptionKey),
+    );
+    if (existing != null) return existing;
+    // No key, or an unusable one: a new key makes any old box unreadable,
+    // and [open] then replaces it.
     final key = Hive.generateSecureKey();
     await store.write(SecureKeys.cacheEncryptionKey, base64Url.encode(key));
     return key;
+  }
+
+  static List<int>? _decodeKey(String? stored) {
+    if (stored == null) return null;
+    try {
+      final key = base64Url.decode(stored);
+      return key.length == _keyLength ? key : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   @override
@@ -70,12 +96,9 @@ class EncryptedHiveCacheStore implements CacheStore {
 
   @override
   Future<void> write(String key, Object? json) => _box.put(
-        key,
-        jsonEncode({
-          'savedAt': DateTime.now().toIso8601String(),
-          'data': json,
-        }),
-      );
+    key,
+    jsonEncode({'savedAt': DateTime.now().toIso8601String(), 'data': json}),
+  );
 
   @override
   Future<void> clear() async {

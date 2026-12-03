@@ -169,4 +169,34 @@ void main() {
     expect(GoRouter.of(tester.element(find.byType(LoginScreen))).canPop(), isFalse);
     await tearDownApp(tester);
   });
+
+  for (final size in const [Size(360, 640), Size(430, 932)]) {
+    testWidgets('layout fits ${size.width.toInt()}x${size.height.toInt()} '
+        'at text scale 1.3 with errors and the banner', (tester) async {
+      tester.view
+        ..physicalSize = size * 3
+        ..devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpApp(tester);
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.usernameRequired), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(username, 'demo.investor');
+      await tester.enterText(password, 'Wrong@1234');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppKeys.loginBanner), findsOneWidget);
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tearDownApp(tester);
+    });
+  }
 }

@@ -47,7 +47,8 @@ Future<Fetched<T>> networkFirst<T>({
     final cached = await cache.read(cacheKey);
     if (cached == null) rethrow;
     try {
-      AppLogger.debug('Serving $cacheKey from offline cache');
+      // Not the key itself: scheme keys contain the folio number.
+      AppLogger.debug('Serving a response from the offline cache');
       return Fetched(parse(cached.data), cachedAt: cached.savedAt);
     } on Object {
       // An unreadable cache entry must not hide the real error.
