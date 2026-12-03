@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
-import '../../../../core/enums/api_enums.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../domain/transaction_details.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../domain/entities/transaction_details.dart';
 
 /// TXD-06: `statusHistory` as a vertical timeline, oldest first. The latest
 /// step takes the transaction's status colour (green, amber or red).

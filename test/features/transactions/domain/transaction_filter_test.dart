@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_filter.dart';
 
 void main() {
   test('chips offer every known value and never "Other"', () {

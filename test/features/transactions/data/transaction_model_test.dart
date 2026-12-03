@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/features/transactions/data/models/transaction_model.dart';
 
 void main() {
   test('parses a page envelope and its rows', () {
-    final page = TransactionPage.fromJson({
+    final page = TransactionPageModel.fromJson({
       'items': [
         {
           'transactionId': 'TXN1',
@@ -30,7 +30,7 @@ void main() {
       'pageSize': 5,
       'totalItems': 23,
       'hasMore': true,
-    });
+    }).toEntity();
     expect(page.items, hasLength(2));
     expect(page.items[0].type, TransactionType.sip);
     expect(page.items[0].status, TransactionStatus.failed);
@@ -44,7 +44,7 @@ void main() {
 
   test('a row without an id is rejected', () {
     expect(
-      () => TransactionSummary.fromJson({'schemeName': 'x'}),
+      () => TransactionSummaryModel.fromJson({'schemeName': 'x'}).toEntity(),
       throwsA(isA<CheckedFromJsonException>()),
     );
   });

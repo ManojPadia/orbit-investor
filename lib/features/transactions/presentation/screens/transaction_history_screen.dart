@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/state_views.dart';
-import '../application/transaction_history_controller.dart';
-import '../domain/transaction.dart';
-import 'widgets/transaction_filter_bar.dart';
-import 'widgets/transaction_row.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/presentation/failure_messages.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../domain/entities/transaction.dart';
+import '../providers/transaction_history_controller.dart';
+import '../widgets/transaction_filter_bar.dart';
+import '../widgets/transaction_row.dart';
 
 /// SCR-03 Transaction History, on the Home tab's stack (TXN-01..05).
 class TransactionHistoryScreen extends ConsumerWidget {

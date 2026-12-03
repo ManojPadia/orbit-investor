@@ -3,16 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/routes.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/format/formatters.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/widgets/state_views.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_details.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/core/presentation/enum_labels.dart';
+import 'package:orbit_investor/core/presentation/failure_messages.dart';
+import 'package:orbit_investor/core/presentation/format/formatters.dart';
+import 'package:orbit_investor/core/presentation/widgets/state_views.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_details.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_details_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_history_screen.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/transactions_harness.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/transactions_harness.dart';
 
 const _id = 'TXN26111604';
 
@@ -21,7 +23,6 @@ TransactionDetails _pending() => TransactionDetails(
   transactionId: 'TXN26111801',
   schemeName: 'Orbit Short Duration Fund - Direct Plan - Growth',
   category: AssetCategory.debt,
-  categoryLabel: 'Debt',
   folioNumber: '2034567891',
   type: TransactionType.purchase,
   date: DateTime(2026, 11, 18),
@@ -42,7 +43,6 @@ TransactionDetails _failed() => TransactionDetails(
   transactionId: 'TXN26101502',
   schemeName: 'Orbit Flexi Cap Fund - Direct Plan - Growth',
   category: AssetCategory.equity,
-  categoryLabel: 'Equity',
   folioNumber: '1023456789',
   type: TransactionType.purchase,
   date: DateTime(2026, 10, 15),
@@ -144,7 +144,7 @@ void main() {
   testWidgets('TXD-05: an unknown id says so and offers a way back', (
     tester,
   ) async {
-    repo.detailsScript = Script.error(const NotFoundException());
+    repo.detailsScript = Script.error(const NotFoundFailure());
     await open(tester, 'NOPE');
 
     expect(text(AppStrings.transactionNotFound), findsOneWidget);
@@ -157,10 +157,10 @@ void main() {
   });
 
   testWidgets('other failures show Retry, which fetches again', (tester) async {
-    repo.detailsScript = Script.error(const ServerException(500));
+    repo.detailsScript = Script.error(const ServerFailure(500));
     await open(tester);
     expect(find.byType(ErrorView), findsOneWidget);
-    expect(text(const ServerException(500).userMessage), findsOneWidget);
+    expect(text(const ServerFailure(500).userMessage), findsOneWidget);
 
     repo.detailsScript = Script.data(sampleDetails());
     await tester.tap(text(AppStrings.retry));

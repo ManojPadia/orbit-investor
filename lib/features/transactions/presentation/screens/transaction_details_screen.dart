@@ -2,21 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/enums/api_enums.dart';
-import '../../../core/format/formatters.dart';
-import '../../../core/network/api_exception.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/state_views.dart';
-import '../application/transaction_details_providers.dart';
-import '../domain/transaction.dart';
-import '../domain/transaction_details.dart';
-import 'widgets/status_timeline.dart';
+import '../../../../app/routes.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/domain/failures.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../domain/entities/transaction.dart';
+import '../../domain/entities/transaction_details.dart';
+import '../providers/transaction_details_providers.dart';
+import '../transaction_labels.dart';
+import '../widgets/status_timeline.dart';
 
 /// SCR-04 Transaction Details, pushed on the Home tab's stack (TXD-01..06).
 class TransactionDetailsScreen extends ConsumerWidget {
@@ -51,7 +53,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
       ),
       // TXD-05: an unknown id gets its own message and a way back, not the
       // generic error with Retry (retrying cannot help).
-      body: value.error is NotFoundException
+      body: value.error is NotFoundFailure
           ? const _NotFoundView()
           : AsyncValueView(
               value: value,

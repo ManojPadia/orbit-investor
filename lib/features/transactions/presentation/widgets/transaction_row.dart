@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/enums/api_enums.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../domain/transaction.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../domain/entities/transaction.dart';
 
 /// One transaction in a list. The same widget is used on Home and in
 /// Transaction History (HOM-14), so both always look and behave alike.

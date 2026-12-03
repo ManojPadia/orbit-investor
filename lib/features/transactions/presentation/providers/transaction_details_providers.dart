@@ -1,22 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_strings.dart';
-import '../../../core/format/formatters.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../../core/providers.dart';
-import '../../auth/application/session_controller.dart';
-import '../data/transaction_repository.dart';
-import '../domain/transaction_details.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/providers.dart';
+import '../../../auth/presentation/providers/session_controller.dart';
+import '../../di.dart';
+import '../../domain/entities/transaction_details.dart';
 
-/// TXD-01: Details always requests `GET /transactions/{id}` and renders that
-/// response, even when the list row was passed along for the loading header.
+/// TXD-01: Details always requests the transaction from the API and renders
+/// that response, even when the list row was passed along for the loading header.
 /// Auto-disposed: leaving the screen drops it, so reopening fetches fresh.
 final transactionDetailsProvider = FutureProvider.autoDispose
     .family<Fetched<TransactionDetails>, String>((ref, transactionId) {
       requireSignedIn(ref);
-      return ref
-          .watch(transactionRepositoryProvider)
-          .fetchDetails(transactionId);
+      return ref.watch(getTransactionDetailsProvider)(transactionId);
     });
 
 /// TXD-06: copy the transaction ID and share a short summary.

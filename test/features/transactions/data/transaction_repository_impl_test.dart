@@ -2,13 +2,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:orbit_investor/core/constants/app_constants.dart';
-import 'package:orbit_investor/core/network/api_client.dart';
-import 'package:orbit_investor/core/network/api_endpoints.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
+import 'package:orbit_investor/core/data/network/api_client.dart';
+import 'package:orbit_investor/core/data/network/api_endpoints.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/features/transactions/data/datasources/transaction_remote_data_source.dart';
+import 'package:orbit_investor/features/transactions/data/repositories/transaction_repository_impl.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_filter.dart';
+import 'package:orbit_investor/features/transactions/domain/repositories/transaction_repository.dart';
 
 void main() {
   late DioAdapter adapter;
@@ -19,7 +21,10 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://test'));
     adapter = DioAdapter(dio: dio);
     cache = InMemoryCacheStore();
-    repo = ApiTransactionRepository(ApiClient(dio), cache);
+    repo = TransactionRepositoryImpl(
+      TransactionRemoteDataSourceImpl(ApiClient(dio)),
+      cache,
+    );
   });
 
   test('sends page and pageSize and caches each page separately', () async {
@@ -49,7 +54,7 @@ void main() {
     expect(cache.entries.keys, [CacheKeys.transactionsPage(1, 5)]);
   });
 
-  test('timeout without a cache is a TimeoutException', () {
+  test('timeout without a cache is a TimeoutFailure', () {
     adapter.onGet(
       ApiEndpoints.transactions,
       (s) => s.throws(
@@ -63,7 +68,7 @@ void main() {
     );
     expect(
       repo.fetchPage(page: 1, pageSize: 5),
-      throwsA(isA<TimeoutException>()),
+      throwsA(isA<TimeoutFailure>()),
     );
   });
 
@@ -124,7 +129,7 @@ void main() {
     expect(cache.entries.keys, [CacheKeys.transactionDetails('TXN26111604')]);
   });
 
-  test('TXD-05: 404 is a NotFoundException, even with a cached copy', () async {
+  test('TXD-05: 404 is a NotFoundFailure, even with a cached copy', () async {
     await cache.write(CacheKeys.transactionDetails('GONE'), {
       'transactionId': 'GONE',
     });
@@ -136,7 +141,7 @@ void main() {
     );
     await expectLater(
       repo.fetchDetails('GONE'),
-      throwsA(isA<NotFoundException>()),
+      throwsA(isA<NotFoundFailure>()),
     );
   });
 }

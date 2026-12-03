@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/choice_chip_row.dart';
-import '../../application/transaction_history_controller.dart';
-import '../../domain/transaction_filter.dart';
+import '../../../../core/presentation/enum_labels.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/choice_chip_row.dart';
+import '../../domain/entities/transaction_filter.dart';
+import '../providers/transaction_history_controller.dart';
 
 /// TXN-05: one row of type chips and one of status chips. Each row scrolls
 /// sideways, so it fits 360 dp at 1.3× text. Picking a chip reloads from

@@ -6,21 +6,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/core/constants/app_constants.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/format/formatters.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/network/cached_fetch.dart';
-import 'package:orbit_investor/core/theme/app_colors.dart';
-import 'package:orbit_investor/core/widgets/common_widgets.dart';
-import 'package:orbit_investor/core/widgets/state_views.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_details.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/core/domain/fetched.dart';
+import 'package:orbit_investor/core/presentation/failure_messages.dart';
+import 'package:orbit_investor/core/presentation/format/formatters.dart';
+import 'package:orbit_investor/core/presentation/theme/app_colors.dart';
+import 'package:orbit_investor/core/presentation/widgets/common_widgets.dart';
+import 'package:orbit_investor/core/presentation/widgets/state_views.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_details.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_filter.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_details_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/transactions_harness.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/transactions_harness.dart';
 
 const _size = AppConstants.transactionPageSize;
 
@@ -93,7 +94,7 @@ void main() {
 
   testWidgets('TXN-03: a later page failure keeps the rows and shows an '
       'inline Retry', (tester) async {
-    repo.pageScripts[2] = Script.error(const ServerException(503));
+    repo.pageScripts[2] = Script.error(const ServerFailure(503));
     await pumpTransactions(tester, repo);
 
     final retry = find.byKey(AppKeys.transactionsPageRetry);
@@ -103,7 +104,7 @@ void main() {
     expect(
       find.descendant(
         of: retry,
-        matching: find.text(const ServerException(503).userMessage),
+        matching: find.text(const ServerFailure(503).userMessage),
       ),
       findsOneWidget,
     );
@@ -122,12 +123,12 @@ void main() {
   testWidgets(
     'TXN-03: a first-page failure is a full-screen error with Retry',
     (tester) async {
-      repo.script = Script.error(const NoInternetException());
+      repo.script = Script.error(const NoInternetFailure());
       await pumpTransactions(tester, repo);
 
       expect(find.byType(ErrorView), findsOneWidget);
       expect(
-        find.text(const NoInternetException().userMessage),
+        find.text(const NoInternetFailure().userMessage),
         findsOneWidget,
       );
       expect(find.byType(TransactionRow), findsNothing);

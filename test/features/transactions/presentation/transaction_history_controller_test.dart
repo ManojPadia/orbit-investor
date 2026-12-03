@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/core/constants/app_constants.dart';
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/network/cached_fetch.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/transactions/application/transaction_history_controller.dart';
-import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/core/domain/fetched.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
+import 'package:orbit_investor/features/transactions/di.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_filter.dart';
+import 'package:orbit_investor/features/transactions/presentation/providers/transaction_history_controller.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/test_overrides.dart';
 
 const _size = AppConstants.transactionPageSize;
 
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('TXN-03: a later page failure keeps the rows; Retry recovers', () async {
-    repo.pageScripts[2] = Script.error(const ServerException(503));
+    repo.pageScripts[2] = Script.error(const ServerFailure(503));
     final c = makeContainer();
     await c.read(transactionHistoryProvider.future);
     await controller(c).loadMore();
@@ -112,7 +112,7 @@ void main() {
     var s = state(c);
     expect(c.read(transactionHistoryProvider).hasError, isFalse);
     expect(s.items, hasLength(10));
-    expect(s.pageError, isA<ServerException>());
+    expect(s.pageError, isA<ServerFailure>());
     expect(s.isLoadingMore, isFalse);
 
     // Scrolling again does not retry on its own: only the Retry button does.
@@ -128,11 +128,11 @@ void main() {
   });
 
   test('TXN-03: a first-page failure is the provider error', () async {
-    repo.script = Script.error(const NoInternetException());
+    repo.script = Script.error(const NoInternetFailure());
     final c = makeContainer();
     await expectLater(
       c.read(transactionHistoryProvider.future),
-      throwsA(isA<NoInternetException>()),
+      throwsA(isA<NoInternetFailure>()),
     );
 
     repo.script = Script.data(_page(1));
@@ -264,7 +264,7 @@ void main() {
     final c = makeContainer(signedIn: false);
     await expectLater(
       c.read(transactionHistoryProvider.future),
-      throwsA(isA<UnauthorizedException>()),
+      throwsA(isA<UnauthorizedFailure>()),
     );
     expect(repo.calls, 0);
   });

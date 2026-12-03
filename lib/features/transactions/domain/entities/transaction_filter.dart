@@ -1,4 +1,4 @@
-import '../../../core/enums/api_enums.dart';
+import '../../../../core/domain/enums.dart';
 
 /// TXN-05: the type and status chips on Transaction History. `null` means
 /// "All". Filtering happens on the server (query parameters), so paging and

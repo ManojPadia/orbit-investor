@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/enums/api_enums.dart';
-import '../../../core/logging/app_logger.dart';
-import '../../auth/application/session_controller.dart';
-import '../data/transaction_repository.dart';
-import '../domain/transaction.dart';
-import '../domain/transaction_filter.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../../core/logging/app_logger.dart';
+import '../../../auth/presentation/providers/session_controller.dart';
+import '../../di.dart';
+import '../../domain/entities/transaction.dart';
+import '../../domain/entities/transaction_filter.dart';
+import '../../domain/usecases/get_transaction_page.dart';
 
 /// What Transaction History shows once the first page has loaded.
 ///
@@ -96,21 +97,20 @@ class TransactionHistoryController
   /// filter change is dropped instead of being appended to the new list.
   int _generation = 0;
 
-  TransactionRepository get _repository =>
-      ref.read(transactionRepositoryProvider);
+  GetTransactionPage get _getPage => ref.read(getTransactionPageProvider);
 
   @override
   Future<TransactionHistoryState> build() async {
     requireSignedIn(ref);
     final filter = ref.watch(transactionFilterProvider);
     _generation++;
-    final fetched = await ref
-        .watch(transactionRepositoryProvider)
-        .fetchPage(
-          page: 1,
-          pageSize: AppConstants.transactionPageSize,
-          filter: filter,
-        );
+    final fetched = await ref.watch(getTransactionPageProvider)(
+      TransactionPageParams(
+        page: 1,
+        pageSize: AppConstants.transactionPageSize,
+        filter: filter,
+      ),
+    );
     final page = fetched.data;
     return TransactionHistoryState(
       filter: filter,
@@ -135,10 +135,12 @@ class TransactionHistoryController
     final nextPage = current.lastPage + 1;
     state = AsyncData(current.copyWith(isLoadingMore: true));
     try {
-      final fetched = await _repository.fetchPage(
-        page: nextPage,
-        pageSize: AppConstants.transactionPageSize,
-        filter: current.filter,
+      final fetched = await _getPage(
+        TransactionPageParams(
+          page: nextPage,
+          pageSize: AppConstants.transactionPageSize,
+          filter: current.filter,
+        ),
       );
       if (!_isCurrent(generation)) return;
       state = AsyncData(

@@ -8,12 +8,12 @@ import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/router.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_details_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
 
-import '../../helpers/test_overrides.dart';
-import '../../helpers/transactions_harness.dart';
+import '../../../helpers/test_overrides.dart';
+import '../../../helpers/transactions_harness.dart';
 
 /// The whole stack: router, Dio, interceptors and the mock backend with the
 /// real `assets/mock/transactions.json`.
