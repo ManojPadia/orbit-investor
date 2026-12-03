@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../../../core/widgets/state_views.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
 import '../../../transactions/presentation/widgets/transaction_row.dart';
-import '../../application/home_providers.dart';
+import '../providers/home_providers.dart';
 
 /// E · Recent transactions: the latest five, via the shared row (HOM-12..14).
 class RecentTransactionsSection extends ConsumerWidget {

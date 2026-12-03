@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/network/cached_fetch.dart';
-import '../../auth/application/session_controller.dart';
-import '../../calculator/application/calculator_mode_controller.dart';
-import '../../calculator/domain/calculator_mode.dart';
-import '../../portfolio/data/portfolio_repository.dart';
-import '../../portfolio/domain/portfolio_summary.dart';
-import '../../sips/data/sip_repository.dart';
-import '../../sips/domain/sip.dart';
-import '../../transactions/data/transaction_repository.dart';
-import '../../transactions/domain/transaction.dart';
+import '../../../../core/domain/fetched.dart';
+import '../../../../core/domain/usecase.dart';
+import '../../../auth/presentation/providers/session_controller.dart';
+import '../../../calculator/domain/calculator_mode.dart';
+import '../../../calculator/presentation/providers/calculator_mode_controller.dart';
+import '../../../portfolio/di.dart';
+import '../../../portfolio/domain/entities/portfolio_summary.dart';
+import '../../../sips/di.dart';
+import '../../../sips/domain/entities/sip.dart';
+import '../../../transactions/di.dart';
+import '../../../transactions/domain/entities/transaction.dart';
 
 // HOM-15: three independent providers, one per data source. Each Home section
 // watches only its own, so all three requests start together on first build
@@ -26,26 +26,20 @@ final portfolioSummaryProvider = FutureProvider<Fetched<PortfolioSummary>>((
   ref,
 ) {
   requireSignedIn(ref);
-  return ref.watch(portfolioRepositoryProvider).fetchSummary();
+  return ref.watch(getPortfolioSummaryProvider)(const NoParams());
 });
 
 /// D · Active SIPs (5.7).
 final activeSipsProvider = FutureProvider<Fetched<ActiveSips>>((ref) {
   requireSignedIn(ref);
-  return ref.watch(sipRepositoryProvider).fetchActiveSips();
+  return ref.watch(getActiveSipsProvider)(const NoParams());
 });
 
 /// E · The latest transactions (5.5), first page only (HOM-12).
 final recentTransactionsProvider =
-    FutureProvider<Fetched<List<TransactionSummary>>>((ref) async {
+    FutureProvider<Fetched<List<TransactionSummary>>>((ref) {
       requireSignedIn(ref);
-      final fetched = await ref
-          .watch(transactionRepositoryProvider)
-          .fetchPage(
-            page: 1,
-            pageSize: AppConstants.homeRecentTransactionCount,
-          );
-      return Fetched(fetched.data.items, cachedAt: fetched.cachedAt);
+      return ref.watch(getRecentTransactionsProvider)(const NoParams());
     });
 
 /// When any Home section is showing cached (offline) data, the oldest save

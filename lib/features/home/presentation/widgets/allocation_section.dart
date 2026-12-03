@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../../../core/widgets/state_views.dart';
-import '../../../portfolio/domain/portfolio_summary.dart';
-import '../../application/home_providers.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../../portfolio/domain/entities/portfolio_summary.dart';
+import '../../../portfolio/presentation/portfolio_labels.dart';
+import '../providers/home_providers.dart';
 
 /// C · Asset allocation doughnut + legend (HOM-07 / HOM-08). Comes from the
 /// same response as the summary card, so it shares its loading/error state.
@@ -106,7 +107,7 @@ class _LegendRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  slice.label,
+                  slice.displayLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body,

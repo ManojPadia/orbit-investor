@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/dev/dev_settings_sheet.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/confirm_dialog.dart';
-import '../../auth/application/session_controller.dart';
-import '../../auth/domain/session.dart';
-import '../application/home_providers.dart';
-import 'widgets/allocation_section.dart';
-import 'widgets/quick_actions_section.dart';
-import 'widgets/recent_transactions_section.dart';
-import 'widgets/sips_section.dart';
-import 'widgets/summary_section.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/presentation/dev/dev_tools.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/confirm_dialog.dart';
+import '../../../auth/domain/entities/session.dart';
+import '../../../auth/presentation/providers/session_controller.dart';
+import '../providers/home_providers.dart';
+import '../widgets/allocation_section.dart';
+import '../widgets/quick_actions_section.dart';
+import '../widgets/recent_transactions_section.dart';
+import '../widgets/sips_section.dart';
+import '../widgets/summary_section.dart';
 
 /// SCR-02 Home dashboard (Home tab root).
 ///
@@ -46,7 +46,9 @@ class HomeScreen extends ConsumerWidget {
         // (logging out to reach the Login screen's copy would wipe the cache).
         title: GestureDetector(
           key: AppKeys.homeGreeting,
-          onLongPress: devToolsEnabled ? () => showDevSettings(context) : null,
+          onLongPress: devToolsEnabled
+              ? () => ref.read(devToolsLauncherProvider)(context)
+              : null,
           child: Text(
             AppStrings.greeting(name),
             overflow: TextOverflow.ellipsis,

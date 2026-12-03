@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/network/cached_fetch.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/calculator/application/calculator_mode_controller.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/core/domain/fetched.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
 import 'package:orbit_investor/features/calculator/domain/calculator_mode.dart';
-import 'package:orbit_investor/features/home/application/home_providers.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
-import 'package:orbit_investor/features/portfolio/domain/portfolio_summary.dart';
-import 'package:orbit_investor/features/sips/data/sip_repository.dart';
-import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
+import 'package:orbit_investor/features/calculator/presentation/providers/calculator_mode_controller.dart';
+import 'package:orbit_investor/features/home/presentation/providers/home_providers.dart';
+import 'package:orbit_investor/features/portfolio/di.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/portfolio_summary.dart';
+import 'package:orbit_investor/features/sips/di.dart';
+import 'package:orbit_investor/features/transactions/di.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/test_overrides.dart';
 
 void main() {
   late FakePortfolioRepository portfolio;
@@ -77,23 +77,23 @@ void main() {
   });
 
   test('HOM-15: one failing source leaves the others intact', () async {
-    sips.script = Script.error(const ServerException(500));
+    sips.script = Script.error(const ServerFailure(500));
     final c = makeContainer();
     listenAll(c);
     await c.read(portfolioSummaryProvider.future);
     await c.read(recentTransactionsProvider.future);
     await expectLater(
       c.read(activeSipsProvider.future),
-      throwsA(isA<ServerException>()),
+      throwsA(isA<ServerFailure>()),
     );
 
     expect(c.read(portfolioSummaryProvider).hasValue, isTrue);
     expect(c.read(recentTransactionsProvider).hasValue, isTrue);
-    expect(c.read(activeSipsProvider).error, isA<ServerException>());
+    expect(c.read(activeSipsProvider).error, isA<ServerFailure>());
   });
 
   test('HOM-15: Retry reloads only that section', () async {
-    sips.script = Script.error(const ServerException(500));
+    sips.script = Script.error(const ServerFailure(500));
     final c = makeContainer();
     listenAll(c);
     await expectLater(c.read(activeSipsProvider.future), throwsA(anything));
@@ -133,20 +133,20 @@ void main() {
     await c.read(activeSipsProvider.future);
     await c.read(recentTransactionsProvider.future);
 
-    transactions.script = Script.error(const TimeoutException());
+    transactions.script = Script.error(const TimeoutFailure());
     await c.read(homeControllerProvider.notifier).refreshAll();
 
     expect(portfolio.calls, 2);
     expect(sips.calls, 2);
     expect(transactions.calls, 2);
-    expect(c.read(recentTransactionsProvider).error, isA<TimeoutException>());
+    expect(c.read(recentTransactionsProvider).error, isA<TimeoutFailure>());
   });
 
   test('signed out: providers fail without calling the API', () async {
     final c = makeContainer(signedIn: false);
     await expectLater(
       c.read(portfolioSummaryProvider.future),
-      throwsA(isA<UnauthorizedException>()),
+      throwsA(isA<UnauthorizedFailure>()),
     );
     expect(portfolio.calls, 0);
   });

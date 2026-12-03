@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
 
 /// One quick action: an icon in a tinted circle above a short label (HOM-06).
 /// Reused for all four actions; the label wraps to two lines at large text

@@ -1,14 +1,13 @@
 import 'dart:math' as math;
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../portfolio/domain/portfolio_summary.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../portfolio/domain/entities/portfolio_summary.dart';
 
 /// HOM-03: area chart of current value over time with the invested amount as
 /// a dashed second series, axis labels and a caption + legend underneath.

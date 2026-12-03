@@ -6,12 +6,12 @@ import '../../../../app/shell/app_shell.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../../../core/widgets/state_views.dart';
-import '../../../portfolio/domain/portfolio_summary.dart';
-import '../../application/home_providers.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
+import '../../../portfolio/domain/entities/portfolio_summary.dart';
+import '../providers/home_providers.dart';
 import 'performance_chart.dart';
 
 /// A · Portfolio summary card (HOM-01..05).

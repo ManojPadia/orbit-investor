@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../application/calculator_controller.dart';
-import '../application/calculator_mode_controller.dart';
-import '../domain/calculator_mode.dart';
-import 'widgets/calculator_input_field.dart';
-import 'widgets/calculator_results_card.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../domain/calculator_mode.dart';
+import '../calculator_messages.dart';
+import '../providers/calculator_controller.dart';
+import '../providers/calculator_mode_controller.dart';
+import '../widgets/calculator_input_field.dart';
+import '../widgets/calculator_results_card.dart';
 
 /// SCR-07 Calculator tab root: SIP / Lumpsum returns calculator, entirely on
 /// the device (CAL-01..08). Results update live as the inputs change.
@@ -88,7 +89,12 @@ class _AmountInput extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (mode, text, error, sliderValue) = ref.watch(
       calculatorEvaluationProvider.select(
-        (e) => (e.mode, e.inputs.amount, e.amountError, e.amountSliderValue),
+        (e) => (
+          e.mode,
+          e.inputs.amount,
+          e.amountError?.message(e.mode),
+          e.amountSliderValue,
+        ),
       ),
     );
     final controller = ref.read(calculatorControllerProvider.notifier);
@@ -129,7 +135,7 @@ class _AnnualReturnInput extends ConsumerWidget {
       calculatorEvaluationProvider.select(
         (e) => (
           e.inputs.annualReturn,
-          e.annualReturnError,
+          e.annualReturnError?.message,
           e.annualReturnSliderValue,
         ),
       ),
@@ -165,7 +171,7 @@ class _YearsInput extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (text, error, sliderValue) = ref.watch(
       calculatorEvaluationProvider.select(
-        (e) => (e.inputs.years, e.yearsError, e.yearsSliderValue),
+        (e) => (e.inputs.years, e.yearsError?.message, e.yearsSliderValue),
       ),
     );
     final controller = ref.read(calculatorControllerProvider.notifier);

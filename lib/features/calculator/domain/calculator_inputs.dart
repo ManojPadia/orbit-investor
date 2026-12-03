@@ -83,9 +83,9 @@ class CalculatorEvaluation {
 
   final CalculatorMode mode;
   final CalculatorInputs inputs;
-  final String? amountError;
-  final String? annualReturnError;
-  final String? yearsError;
+  final AmountError? amountError;
+  final AnnualReturnError? annualReturnError;
+  final YearsError? yearsError;
   final CalculationResult? result;
 
   // Slider positions (CAL-08): the typed value, clamped into range; the

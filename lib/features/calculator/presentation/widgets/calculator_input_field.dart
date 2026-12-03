@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
 
 /// The slider half of a calculator input (CAL-08). No `divisions`: with up
 /// to 9,999 steps (lumpsum) the tick marks would be a solid line. The

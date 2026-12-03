@@ -5,27 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/auth/domain/session.dart';
-import 'package:orbit_investor/core/format/formatters.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/core/presentation/format/formatters.dart';
+import 'package:orbit_investor/core/presentation/widgets/state_views.dart';
 import 'package:orbit_investor/core/providers.dart';
-import 'package:orbit_investor/core/widgets/state_views.dart';
-import 'package:orbit_investor/features/calculator/application/calculator_mode_controller.dart';
+import 'package:orbit_investor/features/auth/domain/entities/session.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
 import 'package:orbit_investor/features/calculator/domain/calculator_mode.dart';
-import 'package:orbit_investor/features/calculator/presentation/calculator_screen.dart';
-import 'package:orbit_investor/features/home/presentation/home_screen.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
-import 'package:orbit_investor/features/portfolio/presentation/portfolio_screen.dart';
-import 'package:orbit_investor/features/sips/data/sip_repository.dart';
-import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_details_screen.dart';
-import 'package:orbit_investor/features/transactions/presentation/transaction_history_screen.dart';
+import 'package:orbit_investor/features/calculator/presentation/providers/calculator_mode_controller.dart';
+import 'package:orbit_investor/features/calculator/presentation/screens/calculator_screen.dart';
+import 'package:orbit_investor/features/home/presentation/screens/home_screen.dart';
+import 'package:orbit_investor/features/portfolio/di.dart';
+import 'package:orbit_investor/features/portfolio/presentation/screens/portfolio_screen.dart';
+import 'package:orbit_investor/features/sips/di.dart';
+import 'package:orbit_investor/features/transactions/di.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_details_screen.dart';
+import 'package:orbit_investor/features/transactions/presentation/screens/transaction_history_screen.dart';
 import 'package:orbit_investor/features/transactions/presentation/widgets/transaction_row.dart';
 
-import '../../helpers/home_fakes.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/home_fakes.dart';
+import '../../../helpers/test_overrides.dart';
 
 const _latency = Duration(milliseconds: 300);
 
@@ -200,7 +200,7 @@ void main() {
     (tester) async {
       useTallView(tester);
       final f = fakes();
-      f.p.script = Script.error(const TimeoutException());
+      f.p.script = Script.error(const TimeoutFailure());
       await pumpHome(tester, extra: overridesFor(f));
 
       expect(retryIn(AppKeys.homeSummarySection), findsOneWidget);
@@ -224,7 +224,7 @@ void main() {
   ) async {
     useTallView(tester);
     final f = fakes();
-    f.t.script = Script.error(const NoInternetException());
+    f.t.script = Script.error(const NoInternetFailure());
     await pumpHome(tester, extra: overridesFor(f));
 
     expect(

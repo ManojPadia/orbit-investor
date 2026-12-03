@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/format/formatters.dart';
-import 'package:orbit_investor/features/calculator/application/calculator_controller.dart';
-import 'package:orbit_investor/features/calculator/application/calculator_mode_controller.dart';
+import 'package:orbit_investor/core/presentation/format/formatters.dart';
 import 'package:orbit_investor/features/calculator/domain/calculator_inputs.dart';
 import 'package:orbit_investor/features/calculator/domain/calculator_mode.dart';
+import 'package:orbit_investor/features/calculator/domain/calculator_validators.dart';
+import 'package:orbit_investor/features/calculator/presentation/providers/calculator_controller.dart';
+import 'package:orbit_investor/features/calculator/presentation/providers/calculator_mode_controller.dart';
 
 void main() {
   late ProviderContainer c;
@@ -70,23 +70,20 @@ void main() {
   test('CAL-03: any invalid input hides the result and sets its message', () {
     controller().setAmount('499');
     expect(evaluation().result, isNull);
-    expect(
-      evaluation().amountError,
-      AppStrings.amountOutOfRange('₹500', '₹1,00,000'),
-    );
+    expect(evaluation().amountError, AmountError.outOfRange);
     expect(evaluation().annualReturnError, isNull);
 
     controller()
       ..setAmount('10000')
       ..setAnnualReturn('');
     expect(evaluation().result, isNull);
-    expect(evaluation().annualReturnError, AppStrings.annualReturnRequired);
+    expect(evaluation().annualReturnError, AnnualReturnError.required);
 
     controller()
       ..setAnnualReturn('12')
       ..setYears('41');
     expect(evaluation().result, isNull);
-    expect(evaluation().yearsError, AppStrings.yearsOutOfRange);
+    expect(evaluation().yearsError, YearsError.outOfRange);
 
     controller().setYears('10');
     expect(evaluation().result, isNotNull);
@@ -102,7 +99,7 @@ void main() {
 
     controller().setAnnualReturn('12.34567');
     expect(evaluation().inputs.annualReturn, '12.345');
-    expect(evaluation().annualReturnError, AppStrings.annualReturnTooPrecise);
+    expect(evaluation().annualReturnError, AnnualReturnError.tooPrecise);
   });
 
   test('sliders write snapped text (CAL-08)', () {

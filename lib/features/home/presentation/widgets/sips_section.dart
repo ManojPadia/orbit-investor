@@ -6,14 +6,14 @@ import '../../../../app/shell/app_shell.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/state_views.dart';
 import '../../../../core/providers.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../../../core/widgets/state_views.dart';
-import '../../../sips/domain/sip.dart';
-import '../../../sips/presentation/sip_card.dart';
-import '../../../sips/presentation/sip_details_sheet.dart';
-import '../../application/home_providers.dart';
+import '../../../sips/domain/entities/sip.dart';
+import '../../../sips/presentation/widgets/sip_card.dart';
+import '../../../sips/presentation/widgets/sip_details_sheet.dart';
+import '../providers/home_providers.dart';
 
 /// D · My SIPs (HOM-09..11).
 class SipsSection extends ConsumerWidget {

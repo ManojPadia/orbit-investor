@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
 import 'quick_action_tile.dart';
 
 /// The four Home quick actions, in display order (HOM-06).

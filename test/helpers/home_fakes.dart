@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:orbit_investor/core/enums/api_enums.dart';
-import 'package:orbit_investor/core/network/cached_fetch.dart';
-import 'package:orbit_investor/features/portfolio/data/portfolio_repository.dart';
-import 'package:orbit_investor/features/portfolio/domain/holding.dart';
-import 'package:orbit_investor/features/portfolio/domain/portfolio_summary.dart';
-import 'package:orbit_investor/features/portfolio/domain/scheme_details.dart';
-import 'package:orbit_investor/features/sips/data/sip_repository.dart';
-import 'package:orbit_investor/features/sips/domain/sip.dart';
-import 'package:orbit_investor/features/transactions/data/transaction_repository.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_details.dart';
-import 'package:orbit_investor/features/transactions/domain/transaction_filter.dart';
+import 'package:orbit_investor/core/domain/enums.dart';
+import 'package:orbit_investor/core/domain/fetched.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/holding.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/portfolio_summary.dart';
+import 'package:orbit_investor/features/portfolio/domain/entities/scheme_details.dart';
+import 'package:orbit_investor/features/portfolio/domain/repositories/portfolio_repository.dart';
+import 'package:orbit_investor/features/sips/domain/entities/sip.dart';
+import 'package:orbit_investor/features/sips/domain/repositories/sip_repository.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_details.dart';
+import 'package:orbit_investor/features/transactions/domain/entities/transaction_filter.dart';
+import 'package:orbit_investor/features/transactions/domain/repositories/transaction_repository.dart';
 
 /// A scripted response: data, an error, or a [Completer] the test controls.
 class Script<T> {
@@ -257,7 +257,6 @@ TransactionDetails sampleDetails({
   schemeCode: 'S101',
   schemeName: 'Orbit Large Cap Fund - Direct Plan - Growth',
   category: AssetCategory.equity,
-  categoryLabel: 'Equity',
   folioNumber: '1023456789',
   type: TransactionType.sip,
   sipId: 'SIP000781',

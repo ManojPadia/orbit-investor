@@ -5,11 +5,11 @@ import 'package:orbit_investor/app/app.dart';
 import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/theme/app_theme.dart';
+import 'package:orbit_investor/core/presentation/theme/app_theme.dart';
 import 'package:orbit_investor/features/calculator/domain/calculator_mode.dart';
-import 'package:orbit_investor/features/calculator/presentation/calculator_screen.dart';
+import 'package:orbit_investor/features/calculator/presentation/screens/calculator_screen.dart';
 
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/test_overrides.dart';
 
 void main() {
   final amount = find.byKey(AppKeys.calculatorAmount);

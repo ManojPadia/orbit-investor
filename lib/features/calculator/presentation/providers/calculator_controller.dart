@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../domain/calculator_inputs.dart';
-import '../domain/calculator_mode.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../domain/calculator_inputs.dart';
+import '../../domain/calculator_mode.dart';
 import 'calculator_mode_controller.dart';
 
 /// Each mode's inputs, kept separately (CAL-01).

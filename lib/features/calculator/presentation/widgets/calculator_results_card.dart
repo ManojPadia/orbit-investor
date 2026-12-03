@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_keys.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/format/formatters.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/common_widgets.dart';
-import '../../application/calculator_controller.dart';
+import '../../../../core/presentation/format/formatters.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../../../core/presentation/widgets/common_widgets.dart';
 import '../../domain/returns_calculator.dart';
+import '../providers/calculator_controller.dart';
 
 /// Invested / Est. Returns / Maturity (CAL-04) with an invested-vs-returns
 /// doughnut (CAL-08). Hidden while any input is invalid (CAL-03).
