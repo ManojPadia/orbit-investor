@@ -3,7 +3,38 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../core/logging/app_logger.dart';
 import '../core/storage/cache_store.dart';
+import '../core/storage/install_marker.dart';
 import '../core/storage/secure_store.dart';
+
+/// Prepares Hive's directory. Never throws: if it fails, the cache falls back
+/// to memory and the fresh-install check is skipped (see below).
+Future<void> initLocalStorage() async {
+  try {
+    await Hive.initFlutter();
+  } on Object catch (e) {
+    AppLogger.warn('Local storage init failed: ${e.runtimeType}');
+  }
+}
+
+/// iOS keeps Keychain items after the app is deleted, so a reinstall would
+/// silently restore the previous installation's session and cache key. On
+/// the first run of an installation, wipe every secret first.
+///
+/// Never throws. If the marker cannot be read, nothing is wiped: wrongly
+/// signing a user out on every launch is worse than the rare reinstall case.
+Future<void> wipeSecretsOnFreshInstall(
+  SecureStore secureStore,
+  InstallMarker marker,
+) async {
+  try {
+    if (!await marker.isFreshInstall()) return;
+    AppLogger.debug('Fresh install: clearing leftover secrets');
+    await secureStore.deleteAll();
+    await marker.markInstalled();
+  } on Object catch (e) {
+    AppLogger.warn('Fresh-install check failed: ${e.runtimeType}');
+  }
+}
 
 /// Opens the offline cache, or resets it.
 typedef CacheOpener = Future<CacheStore> Function(SecureStore secureStore);
@@ -36,10 +67,8 @@ Future<CacheStore> openCacheSafely(
   }
 }
 
-Future<CacheStore> _openEncryptedCache(SecureStore secureStore) async {
-  await Hive.initFlutter();
-  return EncryptedHiveCacheStore.open(secureStore);
-}
+Future<CacheStore> _openEncryptedCache(SecureStore secureStore) =>
+    EncryptedHiveCacheStore.open(secureStore);
 
 /// Receives every uncaught error. The default only logs the error *type*
 /// (brief 4.4: errors can carry amounts or tokens in their text); a crash

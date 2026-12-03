@@ -9,6 +9,9 @@ abstract interface class SecureStore {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
   Future<void> delete(String key);
+
+  /// Removes every secret this app stored (fresh-install clean-up).
+  Future<void> deleteAll();
 }
 
 abstract final class SecureKeys {
@@ -20,7 +23,14 @@ abstract final class SecureKeys {
 
 class FlutterSecureStore implements SecureStore {
   FlutterSecureStore([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ?? const FlutterSecureStorage(iOptions: _iosOptions);
+
+  /// `_this_device`: secrets never leave this phone through iCloud Keychain
+  /// or an encrypted backup restored onto another device. `first_unlock`:
+  /// still readable if iOS wakes the app in the background after a reboot.
+  static const _iosOptions = IOSOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+  );
 
   final FlutterSecureStorage _storage;
 
@@ -33,6 +43,9 @@ class FlutterSecureStore implements SecureStore {
 
   @override
   Future<void> delete(String key) => _storage.delete(key: key);
+
+  @override
+  Future<void> deleteAll() => _storage.deleteAll();
 }
 
 /// In-memory implementation for tests.
@@ -47,4 +60,7 @@ class InMemorySecureStore implements SecureStore {
 
   @override
   Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<void> deleteAll() async => values.clear();
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/app/bootstrap.dart';
 import 'package:orbit_investor/core/storage/cache_store.dart';
+import 'package:orbit_investor/core/storage/install_marker.dart';
 import 'package:orbit_investor/core/storage/secure_store.dart';
 
 void main() {
@@ -56,6 +57,41 @@ void main() {
     });
   });
 
+  group('wipeSecretsOnFreshInstall', () {
+    test('a fresh install clears leftover secrets and marks itself', () async {
+      // E.g. iOS kept the previous installation's keychain items.
+      final secure = InMemorySecureStore()
+        ..values[SecureKeys.sessionToken] = 'old-token';
+      final marker = InMemoryInstallMarker();
+
+      await wipeSecretsOnFreshInstall(secure, marker);
+
+      expect(secure.values, isEmpty);
+      expect(marker.installed, isTrue);
+    });
+
+    test('a later launch keeps the secrets', () async {
+      final secure = InMemorySecureStore()
+        ..values[SecureKeys.sessionToken] = 'token';
+
+      await wipeSecretsOnFreshInstall(
+        secure,
+        InMemoryInstallMarker(installed: true),
+      );
+
+      expect(secure.values[SecureKeys.sessionToken], 'token');
+    });
+
+    test('an unreadable marker wipes nothing and does not throw', () async {
+      final secure = InMemorySecureStore()
+        ..values[SecureKeys.sessionToken] = 'token';
+
+      await wipeSecretsOnFreshInstall(secure, _BrokenMarker());
+
+      expect(secure.values[SecureKeys.sessionToken], 'token');
+    });
+  });
+
   group('installErrorHandlers', () {
     late FlutterExceptionHandler? previousFlutter;
     late bool Function(Object, StackTrace)? previousPlatform;
@@ -96,4 +132,11 @@ void main() {
       expect(reported, [error]);
     });
   });
+}
+
+class _BrokenMarker implements InstallMarker {
+  @override
+  Future<bool> isFreshInstall() => throw StateError('disk');
+  @override
+  Future<void> markInstalled() => throw StateError('disk');
 }

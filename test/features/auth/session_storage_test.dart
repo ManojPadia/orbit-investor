@@ -94,4 +94,6 @@ class _ThrowingSecureStore implements SecureStore {
   Future<void> write(String key, String value) => throw StateError('keystore');
   @override
   Future<void> delete(String key) => throw StateError('keystore');
+  @override
+  Future<void> deleteAll() => throw StateError('keystore');
 }
