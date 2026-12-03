@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit_investor/core/lifecycle/app_lifecycle.dart';
 import 'package:orbit_investor/core/providers.dart';
 import 'package:orbit_investor/core/storage/cache_store.dart';
 import 'package:orbit_investor/core/storage/secure_store.dart';
@@ -20,9 +22,10 @@ void main() {
     cache = InMemoryCacheStore();
   });
 
-  ProviderContainer make({Session? initial}) {
+  ProviderContainer make({Session? initial, DateTime Function()? clock}) {
     final c = ProviderContainer(
       overrides: [
+        if (clock != null) clockProvider.overrideWithValue(clock),
         secureStoreProvider.overrideWithValue(secure),
         cacheStoreProvider.overrideWithValue(cache),
         initialSessionProvider.overrideWithValue(initial),
@@ -95,5 +98,62 @@ void main() {
     expect(cache.entries, isEmpty);
     expect(secure.values[SecureKeys.sessionToken], isNotNull);
     expect(c.read(sessionControllerProvider), isA<Authenticated>());
+  });
+
+  group('returning to the foreground', () {
+    // The expiry Timer does not run while the app is suspended, so time is
+    // moved with the injected clock instead.
+    late DateTime now;
+    DateTime clock() => now;
+
+    void background(ProviderContainer c) =>
+        c.read(appLifecycleProvider.notifier).set(AppLifecycleState.paused);
+    void resume(ProviderContainer c) =>
+        c.read(appLifecycleProvider.notifier).set(AppLifecycleState.resumed);
+
+    setUp(() => now = DateTime.now());
+
+    test('signs out when the session expired in the background', () async {
+      final session = demoSession();
+      await seed(session);
+      final c = make(initial: session, clock: clock);
+      expect(c.read(sessionControllerProvider), isA<Authenticated>());
+
+      background(c);
+      now = session.expiresAt.add(const Duration(seconds: 1));
+      resume(c);
+      await pumpEventQueue();
+
+      expect(
+        c.read(sessionControllerProvider),
+        isA<Unauthenticated>().having((s) => s.sessionExpired, 'expired', true),
+      );
+      expect(secure.values, isEmpty);
+      expect(cache.entries, isEmpty);
+    });
+
+    test('keeps a session that is still valid', () async {
+      final session = demoSession();
+      final c = make(initial: session, clock: clock);
+
+      background(c);
+      now = session.expiresAt.subtract(const Duration(minutes: 1));
+      resume(c);
+      await pumpEventQueue();
+
+      expect(c.read(sessionControllerProvider), isA<Authenticated>());
+    });
+  });
+
+  test('startup expiry uses the injected clock', () {
+    final session = demoSession();
+    final c = make(
+      initial: session,
+      clock: () => session.expiresAt.add(const Duration(seconds: 1)),
+    );
+    expect(
+      c.read(sessionControllerProvider),
+      isA<Unauthenticated>().having((s) => s.sessionExpired, 'expired', true),
+    );
   });
 }
