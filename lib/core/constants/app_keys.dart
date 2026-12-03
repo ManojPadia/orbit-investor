@@ -17,6 +17,7 @@ abstract final class AppKeys {
   static const exitCancel = Key('exit_cancel');
   static const exitConfirm = Key('exit_confirm');
   static const routeNotFoundHome = Key('route_not_found_home');
+  static const privacyCover = Key('privacy_cover');
 
   /// The bottom-bar destination for the tab named [tabName] (`AppTab.name`).
   static Key tab(String tabName) => ValueKey('tab_$tabName');
