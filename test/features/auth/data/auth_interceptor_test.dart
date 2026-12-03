@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
-import 'package:orbit_investor/core/network/api_client.dart';
-import 'package:orbit_investor/core/network/api_endpoints.dart';
-import 'package:orbit_investor/core/network/api_exception.dart';
-import 'package:orbit_investor/features/auth/data/auth_interceptor.dart';
+import 'package:orbit_investor/core/data/network/api_client.dart';
+import 'package:orbit_investor/core/data/network/api_endpoints.dart';
+import 'package:orbit_investor/core/domain/failures.dart';
+import 'package:orbit_investor/features/auth/data/datasources/auth_interceptor.dart';
 
 void main() {
   final now = DateTime(2026, 11, 20, 10);
@@ -38,11 +38,14 @@ void main() {
   });
 
   test('an expired token fails locally and signs the user out', () async {
-    session = (token: 'tok', expiresAt: now.subtract(const Duration(seconds: 1)));
+    session = (
+      token: 'tok',
+      expiresAt: now.subtract(const Duration(seconds: 1)),
+    );
     final api = ApiClient(dio);
     await expectLater(
       api.get('/sips/active', parse: (b) => b),
-      throwsA(isA<UnauthorizedException>()),
+      throwsA(isA<UnauthorizedFailure>()),
     );
     expect(expiredCalls, 1);
   });
@@ -51,7 +54,7 @@ void main() {
     adapter.onGet('/sips/active', (s) => s.reply(401, {}));
     await expectLater(
       ApiClient(dio).get('/sips/active', parse: (b) => b),
-      throwsA(isA<UnauthorizedException>()),
+      throwsA(isA<UnauthorizedFailure>()),
     );
     expect(expiredCalls, 1);
   });
@@ -67,7 +70,7 @@ void main() {
     );
     await expectLater(
       ApiClient(dio).post(ApiEndpoints.login, data: {}, parse: (b) => b),
-      throwsA(isA<InvalidCredentialsException>()),
+      throwsA(isA<InvalidCredentialsFailure>()),
     );
     expect(expiredCalls, 0);
   });

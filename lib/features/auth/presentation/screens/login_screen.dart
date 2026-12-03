@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/constants/app_keys.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/dev/dev_settings_sheet.dart';
-import '../../../core/theme/app_theme.dart';
-import '../application/login_controller.dart';
-import '../application/session_controller.dart';
-import '../domain/login_validators.dart';
-import '../domain/session.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/app_keys.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/presentation/dev/dev_tools.dart';
+import '../../../../core/presentation/theme/app_theme.dart';
+import '../../domain/entities/session.dart';
+import '../login_validation_messages.dart';
+import '../providers/login_controller.dart';
+import '../providers/session_controller.dart';
 
 /// SCR-01. Navigation after a successful login is done by the router's
 /// auth redirect, which *replaces* the stack so Back cannot return here.
@@ -127,7 +127,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             AppConstants.usernameInputCap,
                           ),
                         ],
-                        validator: LoginValidators.username,
+                        validator: LoginFormValidators.username,
                         onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       ),
                       const SizedBox(height: AppSpacing.xl),
@@ -165,7 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 .togglePasswordVisibility,
                           ),
                         ),
-                        validator: LoginValidators.password,
+                        validator: LoginFormValidators.password,
                         onFieldSubmitted: (_) => _submit(),
                       ),
                       const SizedBox(height: AppSpacing.xxxl),
@@ -204,15 +204,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-class _Brand extends StatelessWidget {
+class _Brand extends ConsumerWidget {
   const _Brand();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         GestureDetector(
-          onLongPress: () => showDevSettings(context),
+          onLongPress: () => ref.read(devToolsLauncherProvider)(context),
           child: Container(
             width: AppSizes.brandLogo,
             height: AppSizes.brandLogo,

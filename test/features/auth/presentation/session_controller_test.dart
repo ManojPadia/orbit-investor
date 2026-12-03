@@ -1,15 +1,16 @@
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit_investor/core/lifecycle/app_lifecycle.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/data/storage/secure_store.dart';
+import 'package:orbit_investor/core/presentation/lifecycle/app_lifecycle.dart';
 import 'package:orbit_investor/core/providers.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/core/storage/secure_store.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/auth/data/session_storage.dart';
-import 'package:orbit_investor/features/auth/domain/session.dart';
+import 'package:orbit_investor/features/auth/data/datasources/session_local_data_source.dart';
+import 'package:orbit_investor/features/auth/data/models/session_model.dart';
+import 'package:orbit_investor/features/auth/domain/entities/session.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
 
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/test_overrides.dart';
 
 /// Brief 4.4: when a session ends, its token and the financial data it
 /// cached must not stay on the device.
@@ -36,7 +37,8 @@ void main() {
   }
 
   Future<void> seed(Session session) async {
-    await SessionStorage(secure).save(session);
+    await SecureSessionLocalDataSource(secure)
+        .save(SessionModel.fromEntity(session));
     await cache.write('portfolio_summary', {'currentValue': 510273.22});
   }
 

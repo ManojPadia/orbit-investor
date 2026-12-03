@@ -1,18 +1,17 @@
 import 'dart:async';
 import 'dart:ui' show AppLifecycleState;
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/lifecycle/app_lifecycle.dart';
-import '../../../core/network/api_exception.dart';
-import '../../../core/providers.dart';
-import '../data/auth_interceptor.dart';
-import '../data/session_storage.dart';
-import '../domain/session.dart';
+import '../../../../core/domain/failures.dart';
+import '../../../../core/domain/usecase.dart';
+import '../../../../core/presentation/lifecycle/app_lifecycle.dart';
+import '../../../../core/providers.dart';
+import '../../di.dart';
+import '../../domain/entities/session.dart';
 
 /// The session restored from secure storage at startup (null if none).
-/// Overridden in `main()` after reading the keystore.
+/// Overridden in `main()` with the result of `RestoreSession`.
 final initialSessionProvider = Provider<Session?>((ref) => null);
 
 /// Single source of truth for "who is signed in". The router listens to it
@@ -37,8 +36,7 @@ class SessionController extends Notifier<AuthState> {
     if (restored.isExpiredAt(_now())) {
       // A stale session from a previous run: drop it quietly, with the
       // cached financial data it was allowed to see (brief 4.4).
-      unawaited(ref.read(sessionStorageProvider).clear());
-      unawaited(ref.read(cacheStoreProvider).clear());
+      unawaited(ref.read(endSessionProvider)(const NoParams()));
       return const Unauthenticated(sessionExpired: true);
     }
     _scheduleExpiry(restored);
@@ -50,12 +48,8 @@ class SessionController extends Notifier<AuthState> {
         Unauthenticated() => null,
       };
 
-  /// A fresh login always starts from an empty offline cache, so whatever
-  /// is left from an earlier session (e.g. its storage was unreadable at
-  /// startup) can never be shown to this user as "offline data".
   Future<void> signIn(Session session) async {
-    await ref.read(cacheStoreProvider).clear();
-    await ref.read(sessionStorageProvider).save(session);
+    await ref.read(startSessionProvider)(session);
     _scheduleExpiry(session);
     state = Authenticated(session);
   }
@@ -72,8 +66,7 @@ class SessionController extends Notifier<AuthState> {
   Future<void> _signOut({required bool expired}) async {
     _expiryTimer?.cancel();
     state = Unauthenticated(sessionExpired: expired);
-    await ref.read(sessionStorageProvider).clear();
-    await ref.read(cacheStoreProvider).clear();
+    await ref.read(endSessionProvider)(const NoParams());
   }
 
   void _expireIfPast() {
@@ -110,26 +103,6 @@ final currentSessionProvider = Provider<Session?>(
 /// router is already leaving the screen).
 void requireSignedIn(Ref ref) {
   if (ref.watch(currentSessionProvider) == null) {
-    throw const UnauthorizedException();
+    throw const UnauthorizedFailure();
   }
 }
-
-/// The auth interceptor reads the session lazily (inside callbacks), so the
-/// Dio client and the session controller do not depend on each other at
-/// build time.
-final authInterceptorProvider = Provider<Interceptor>(
-  (ref) => AuthInterceptor(
-    clock: ref.watch(clockProvider),
-    readSession: () {
-      final s = ref.read(sessionControllerProvider.notifier).session;
-      return s == null ? null : (token: s.token, expiresAt: s.expiresAt);
-    },
-    onSessionExpired: () =>
-        unawaited(ref.read(sessionControllerProvider.notifier).expire()),
-  ),
-);
-
-/// Registers the auth interceptor on the shared Dio client.
-final appInterceptorsOverride = extraInterceptorsProvider.overrideWith(
-  (ref) => [ref.watch(authInterceptorProvider)],
-);

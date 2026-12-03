@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/network/api_endpoints.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/data/network/api_endpoints.dart';
+import '../../../../core/domain/failures.dart';
 
 /// Attaches the session token and handles session expiry.
 ///
 /// - Adds `Authorization: Bearer <token>` to every request except login.
 /// - If the token has already expired, fails the request locally with
-///   [UnauthorizedException] instead of sending it.
+///   [UnauthorizedFailure] instead of sending it.
 /// - A 401 from any endpoint other than login means the session is no longer
 ///   valid: [onSessionExpired] signs the user out (the router then shows the
 ///   login screen with a "session expired" message).
@@ -36,7 +36,7 @@ class AuthInterceptor extends Interceptor {
       return handler.reject(
         DioException(
           requestOptions: options,
-          error: const UnauthorizedException(),
+          error: const UnauthorizedFailure(),
         ),
       );
     }

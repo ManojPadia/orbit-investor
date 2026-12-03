@@ -1,32 +1,19 @@
-import 'package:json_annotation/json_annotation.dart';
-
-part 'session.g.dart';
-
-// toJson: the investor is persisted alongside the session token.
-@JsonSerializable(createToJson: true)
+/// The signed-in investor.
 class Investor {
   const Investor({required this.investorId, required this.name});
 
-  factory Investor.fromJson(Map<String, dynamic> json) =>
-      _$InvestorFromJson(json);
-
   final String investorId;
   final String name;
-
-  Map<String, dynamic> toJson() => _$InvestorToJson(this);
 }
 
-/// An authenticated session returned by `POST /auth/login`.
-@JsonSerializable()
+/// An authenticated session: the bearer token, when it expires and who it
+/// belongs to.
 class Session {
   const Session({
     required this.token,
     required this.expiresAt,
     required this.investor,
   });
-
-  factory Session.fromJson(Map<String, dynamic> json) =>
-      _$SessionFromJson(json);
 
   final String token;
   final DateTime expiresAt;

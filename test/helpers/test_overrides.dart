@@ -1,13 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart';
-import 'package:orbit_investor/core/network/mock/mock_backend.dart';
-import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/app/app_interceptors.dart';
+import 'package:orbit_investor/app/dev/dev_settings_sheet.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_backend.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/data/storage/cache_store.dart';
+import 'package:orbit_investor/core/data/storage/secure_store.dart';
+import 'package:orbit_investor/core/presentation/dev/dev_tools.dart';
 import 'package:orbit_investor/core/providers.dart';
-import 'package:orbit_investor/core/storage/cache_store.dart';
-import 'package:orbit_investor/core/storage/secure_store.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/auth/domain/session.dart';
+import 'package:orbit_investor/features/auth/domain/entities/session.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
 
 /// Mock-server config used by tests (short latency, no failures by default).
 class TestServerConfig extends MockServerConfigNotifier {
@@ -42,6 +45,7 @@ List<Override> testOverrides({
       ),
       initialSessionProvider.overrideWithValue(initialSession),
       appInterceptorsOverride,
+      devToolsLauncherProvider.overrideWithValue(showDevSettings),
     ];
 
 Session demoSession({Duration validFor = const Duration(minutes: 30)}) => Session(

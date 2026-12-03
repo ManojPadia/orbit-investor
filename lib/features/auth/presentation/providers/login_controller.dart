@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/api_exception.dart';
-import '../../../core/network/error_mapper.dart';
-import '../data/auth_repository.dart';
-import '../domain/login_validators.dart';
+import '../../../../core/domain/failures.dart';
+import '../../../../core/presentation/failure_messages.dart';
+import '../../di.dart';
+import '../../domain/usecases/login.dart';
+import '../../domain/validators/login_validators.dart';
 import 'session_controller.dart';
 
 class LoginState {
@@ -48,30 +49,34 @@ class LoginController extends Notifier<LoginState> {
   }) async {
     if (state.isSubmitting) return LoginOutcome.ignored;
 
-    // Validate again here: the controller never trusts the widget.
-    final cleanUsername = LoginValidators.sanitizeUsername(username);
-    if (LoginValidators.username(cleanUsername) != null ||
-        LoginValidators.password(password) != null) {
+    // Validate again here: the controller never trusts the widget. Invalid
+    // input is ignored quietly; the form already shows why.
+    if (!LoginValidators.isValid(
+      username: LoginValidators.sanitizeUsername(username),
+      password: password,
+    )) {
       return LoginOutcome.ignored;
     }
 
     state = state.copyWith(isSubmitting: true, errorMessage: () => null);
     try {
-      final session = await ref
-          .read(authRepositoryProvider)
-          .login(username: cleanUsername, password: password);
+      final session = await ref.read(loginProvider)(
+        LoginParams(username: username, password: password),
+      );
       await ref.read(sessionControllerProvider.notifier).signIn(session);
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
       return LoginOutcome.success;
     } on Object catch (e) {
-      final error = mapError(e);
+      // The data layer maps every error to a Failure; anything else is a
+      // bug and gets the generic message.
+      final error = e is Failure ? e : const UnknownFailure();
       if (ref.mounted) {
         state = state.copyWith(
           isSubmitting: false,
           errorMessage: () => error.userMessage,
         );
       }
-      return error is InvalidCredentialsException
+      return error is InvalidCredentialsFailure
           ? LoginOutcome.invalidCredentials
           : LoginOutcome.failed;
     }

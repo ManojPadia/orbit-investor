@@ -7,13 +7,13 @@ import 'package:orbit_investor/app/router.dart';
 import 'package:orbit_investor/app/shell/app_shell.dart';
 import 'package:orbit_investor/core/constants/app_keys.dart';
 import 'package:orbit_investor/core/constants/app_strings.dart';
-import 'package:orbit_investor/core/network/mock/mock_server_config.dart';
-import 'package:orbit_investor/core/storage/secure_store.dart';
-import 'package:orbit_investor/features/auth/application/session_controller.dart';
-import 'package:orbit_investor/features/auth/presentation/login_screen.dart';
-import 'package:orbit_investor/features/home/presentation/home_screen.dart';
+import 'package:orbit_investor/core/data/network/mock/mock_server_config.dart';
+import 'package:orbit_investor/core/data/storage/secure_store.dart';
+import 'package:orbit_investor/features/auth/presentation/providers/session_controller.dart';
+import 'package:orbit_investor/features/auth/presentation/screens/login_screen.dart';
+import 'package:orbit_investor/features/home/presentation/screens/home_screen.dart';
 
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/test_overrides.dart';
 
 void main() {
   final username = find.byKey(AppKeys.loginUsername);
@@ -61,11 +61,13 @@ void main() {
     await tearDownApp(tester);
   });
 
-  testWidgets('password is obscured by default and can be revealed', (tester) async {
+  testWidgets('password is obscured by default and can be revealed', (
+    tester,
+  ) async {
     await pumpApp(tester);
     TextField field() => tester.widget<TextField>(
-          find.descendant(of: password, matching: find.byType(TextField)),
-        );
+      find.descendant(of: password, matching: find.byType(TextField)),
+    );
 
     expect(field().obscureText, isTrue);
     expect(field().autocorrect, isFalse);
@@ -77,8 +79,9 @@ void main() {
     await tearDownApp(tester);
   });
 
-  testWidgets('wrong password: banner, username kept, password cleared',
-      (tester) async {
+  testWidgets('wrong password: banner, username kept, password cleared', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.enterText(username, 'demo.investor');
     await tester.enterText(password, 'Wrong@1234');
@@ -116,40 +119,39 @@ void main() {
     await tester.enterText(password, 'Demo@1234');
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(
-      find.text(AppStrings.errorNoInternet),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.errorNoInternet), findsOneWidget);
     await tearDownApp(tester);
   });
 
-  testWidgets('success replaces the stack with the Home tab; logout returns to login',
-      (tester) async {
-    final secure = InMemorySecureStore();
-    final container = await pumpApp(tester, secure: secure);
+  testWidgets(
+    'success replaces the stack with the Home tab; logout returns to login',
+    (tester) async {
+      final secure = InMemorySecureStore();
+      final container = await pumpApp(tester, secure: secure);
 
-    await tester.enterText(username, ' demo.investor ');
-    await tester.enterText(password, 'Demo@1234');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
+      await tester.enterText(username, ' demo.investor ');
+      await tester.enterText(password, 'Demo@1234');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.greeting('Demo Investor')), findsOneWidget);
-    expect(find.byType(LoginScreen), findsNothing);
-    // Lands on the Home tab of the signed-in shell.
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(AppShell), findsOneWidget);
-    // LGN-07: Login is not underneath Home.
-    expect(container.read(routerProvider).canPop(), isFalse);
-    expect(secure.values[SecureKeys.sessionToken], isNotNull);
+      expect(find.text(AppStrings.greeting('Demo Investor')), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+      // Lands on the Home tab of the signed-in shell.
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(AppShell), findsOneWidget);
+      // LGN-07: Login is not underneath Home.
+      expect(container.read(routerProvider).canPop(), isFalse);
+      expect(secure.values[SecureKeys.sessionToken], isNotNull);
 
-    await tester.tap(find.byKey(AppKeys.logout));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppKeys.logoutConfirm));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
-    expect(secure.values[SecureKeys.sessionToken], isNull);
-    await tearDownApp(tester);
-  });
+      await tester.tap(find.byKey(AppKeys.logout));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppKeys.logoutConfirm));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(secure.values[SecureKeys.sessionToken], isNull);
+      await tearDownApp(tester);
+    },
+  );
 
   testWidgets('session expiry signs out and explains why', (tester) async {
     await tester.pumpWidget(
@@ -161,14 +163,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.greeting('Demo Investor')), findsOneWidget);
 
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
     await container.read(sessionControllerProvider.notifier).expire();
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.text(AppStrings.errorSessionExpired), findsOneWidget);
-    expect(GoRouter.of(tester.element(find.byType(LoginScreen))).canPop(), isFalse);
+    expect(
+      GoRouter.of(tester.element(find.byType(LoginScreen))).canPop(),
+      isFalse,
+    );
     await tearDownApp(tester);
   });
 
