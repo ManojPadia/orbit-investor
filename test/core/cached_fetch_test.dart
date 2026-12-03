@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit_investor/core/network/api_exception.dart';
 import 'package:orbit_investor/core/network/cached_fetch.dart';
@@ -50,4 +52,22 @@ void main() {
       throwsA(isA<InvalidResponseException>()),
     );
   });
+
+  test('a failed cache write still returns the fresh data', () async {
+    final r = await networkFirst(
+      cache: _FailingWriteCache(),
+      cacheKey: 'k',
+      fetchRaw: () async => {'v': 7},
+      parse: (json) => (json! as Map)['v'] as int,
+    );
+    expect(r.data, 7);
+    expect(r.isFromCache, isFalse);
+  });
+}
+
+/// A cache whose disk is full: every write throws.
+class _FailingWriteCache extends InMemoryCacheStore {
+  @override
+  Future<void> write(String key, Object? json) =>
+      throw const FileSystemException('No space left on device');
 }

@@ -36,7 +36,7 @@ Future<Fetched<T>> networkFirst<T>({
     } on Object catch (e) {
       throw mapError(e);
     }
-    await cache.write(cacheKey, raw);
+    await _tryWrite(cache, cacheKey, raw);
     return Fetched(data);
   } on ApiException catch (error) {
     final canFallBack = error is NoInternetException ||
@@ -54,5 +54,17 @@ Future<Fetched<T>> networkFirst<T>({
       // An unreadable cache entry must not hide the real error.
       throw error;
     }
+  }
+}
+
+/// Saves [raw] for offline use. The cache is best-effort: a failed write
+/// (disk full, damaged box) must never discard fresh data the user is waiting
+/// for, so it is logged and swallowed.
+Future<void> _tryWrite(CacheStore cache, String key, Object? raw) async {
+  try {
+    await cache.write(key, raw);
+  } on Object catch (e) {
+    // The error type only: never the key (it can hold a folio) or the data.
+    AppLogger.warn('Offline cache write failed: ${e.runtimeType}');
   }
 }
