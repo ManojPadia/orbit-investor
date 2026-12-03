@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'app/app.dart';
+import 'app/bootstrap.dart';
 import 'core/providers.dart';
-import 'core/storage/cache_store.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/application/session_controller.dart';
 import 'features/auth/data/session_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
 
   // Portrait only (brief COM-05).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
+  // Neither step below can throw: a failure before runApp is a blank screen.
   // Encrypted offline cache; its AES key lives in the platform keystore.
-  await Hive.initFlutter();
   final secureStore = FlutterSecureStore();
-  final cache = await EncryptedHiveCacheStore.open(secureStore);
+  final cache = await openCacheSafely(secureStore);
 
   // Restore a previous session (token + expiry) from the keystore.
   final session = await SessionStorage(secureStore).read();

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/json/json_reader.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/secure_store.dart';
 import '../domain/session.dart';
@@ -38,8 +39,16 @@ class SessionStorage {
         expiresAt: DateTime.parse(expiry),
         investor: Investor.fromJson(asJsonObject(jsonDecode(investor))),
       );
-    } on Object {
-      await clear();
+    } on Object catch (e) {
+      // Unreadable (damaged entry, keystore error): start signed out. The
+      // clean-up is best-effort - if the keystore itself is failing, startup
+      // must still go on.
+      AppLogger.warn('Saved session unreadable: ${e.runtimeType}');
+      try {
+        await clear();
+      } on Object catch (e) {
+        AppLogger.warn('Could not clear the saved session: ${e.runtimeType}');
+      }
       return null;
     }
   }

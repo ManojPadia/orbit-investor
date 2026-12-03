@@ -79,4 +79,19 @@ void main() {
       'INV1',
     );
   });
+
+  test('a failing keystore reads as signed out instead of throwing', () async {
+    final broken = SessionStorage(_ThrowingSecureStore());
+    expect(await broken.read(), isNull);
+  });
+}
+
+/// A keystore whose every call fails, like a damaged Android Keystore.
+class _ThrowingSecureStore implements SecureStore {
+  @override
+  Future<String?> read(String key) => throw StateError('keystore');
+  @override
+  Future<void> write(String key, String value) => throw StateError('keystore');
+  @override
+  Future<void> delete(String key) => throw StateError('keystore');
 }

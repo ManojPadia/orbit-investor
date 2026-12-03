@@ -51,6 +51,13 @@ class EncryptedHiveCacheStore implements CacheStore {
     }
   }
 
+  /// Deletes the box and its key, so the next [open] starts from scratch.
+  /// Used at startup when [open] failed outright (e.g. the keystore threw).
+  static Future<void> reset(SecureStore secureStore) async {
+    await Hive.deleteBoxFromDisk(boxName);
+    await secureStore.delete(SecureKeys.cacheEncryptionKey);
+  }
+
   static Future<Box<String>> _openBox(List<int> key) =>
       Hive.openBox<String>(boxName, encryptionCipher: HiveAesCipher(key));
 
@@ -106,7 +113,8 @@ class EncryptedHiveCacheStore implements CacheStore {
   }
 }
 
-/// In-memory implementation for tests.
+/// In-memory implementation: used by tests, and at startup as a fallback when
+/// the encrypted store cannot be opened (nothing then touches the disk).
 class InMemoryCacheStore implements CacheStore {
   final Map<String, CachedJson> entries = {};
 

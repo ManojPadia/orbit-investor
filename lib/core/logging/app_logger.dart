@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 abstract final class AppLogger {
   static void debug(String message) => _log('DEBUG', message);
   static void warn(String message) => _log('WARN', message);
+  static void error(String message) => _log('ERROR', message);
 
   static void _log(String level, String message) {
     if (kReleaseMode) return;
