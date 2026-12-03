@@ -1,3 +1,4 @@
+import '../constants/app_constants.dart';
 import '../logging/app_logger.dart';
 import '../storage/cache_store.dart';
 import 'api_exception.dart';
@@ -19,7 +20,8 @@ class Fetched<T> {
 /// 1. Fetch the raw JSON and parse it into models.
 /// 2. On success, store the raw JSON in the encrypted cache.
 /// 3. If the network is unavailable (offline, timeout, 5xx, 429), serve the last
-///    cached copy, flagged with its save time so the UI can say so.
+///    cached copy, flagged with its save time so the UI can say so - unless
+///    it is older than [maxAge], when the original error is shown instead.
 /// Errors that a cached copy cannot fix (401, 404, invalid response) are
 /// rethrown unchanged.
 Future<Fetched<T>> networkFirst<T>({
@@ -27,6 +29,8 @@ Future<Fetched<T>> networkFirst<T>({
   required String cacheKey,
   required Future<Object?> Function() fetchRaw,
   required T Function(Object? json) parse,
+  Duration maxAge = AppConstants.offlineCacheMaxAge,
+  DateTime Function() now = DateTime.now,
 }) async {
   try {
     final raw = await fetchRaw();
@@ -46,7 +50,7 @@ Future<Fetched<T>> networkFirst<T>({
     if (!canFallBack) rethrow;
 
     final cached = await cache.read(cacheKey);
-    if (cached == null) rethrow;
+    if (cached == null || now().difference(cached.savedAt) > maxAge) rethrow;
     try {
       // Not the key itself: scheme keys contain the folio number.
       AppLogger.debug('Serving a response from the offline cache');

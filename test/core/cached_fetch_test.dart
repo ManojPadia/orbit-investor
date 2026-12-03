@@ -38,6 +38,34 @@ void main() {
     );
   });
 
+  group('offline copy age', () {
+    final savedAt = DateTime(2026, 12, 1, 9);
+
+    Future<Fetched<int>> offlineAt(DateTime now) => networkFirst(
+      cache: cache,
+      cacheKey: 'k',
+      fetchRaw: () async => throw const NoInternetException(),
+      parse: (json) => (json! as Map)['v'] as int,
+      maxAge: const Duration(days: 7),
+      now: () => now,
+    );
+
+    setUp(() => cache.entries['k'] = CachedJson({'v': 1}, savedAt));
+
+    test('a copy within the max age is served', () async {
+      final r = await offlineAt(savedAt.add(const Duration(days: 7)));
+      expect(r.data, 1);
+      expect(r.cachedAt, savedAt);
+    });
+
+    test('an older copy is not shown: the real error is', () {
+      expect(
+        offlineAt(savedAt.add(const Duration(days: 7, seconds: 1))),
+        throwsA(isA<NoInternetException>()),
+      );
+    });
+  });
+
   test('rate limiting (429) also falls back to the cached copy', () async {
     await fetch(() async => {'v': 1});
     final r = await fetch(() async => throw const TooManyRequestsException());

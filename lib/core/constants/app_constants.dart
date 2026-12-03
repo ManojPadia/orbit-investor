@@ -22,6 +22,11 @@ abstract final class AppConstants {
   static const usernameInputCap = 64;
   static const passwordInputCap = 128;
 
+  /// Offline fallback: a saved response older than this is not shown. A
+  /// week-old NAV is still useful offline context; a months-old one would
+  /// mislead the investor about what they hold.
+  static const offlineCacheMaxAge = Duration(days: 7);
+
   // Developer tools and the mock server.
   /// `--dart-define` that enables developer tools in a release (demo) build.
   static const devToolsDefine = 'DEV_TOOLS';
