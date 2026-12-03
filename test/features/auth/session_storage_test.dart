@@ -1,0 +1,82 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit_investor/core/storage/secure_store.dart';
+import 'package:orbit_investor/features/auth/data/session_storage.dart';
+import 'package:orbit_investor/features/auth/domain/session.dart';
+
+import '../../helpers/test_overrides.dart';
+
+void main() {
+  late InMemorySecureStore secure;
+  late SessionStorage storage;
+
+  setUp(() {
+    secure = InMemorySecureStore();
+    storage = SessionStorage(secure);
+  });
+
+  test('round-trips the session through the keystore', () async {
+    final session = demoSession();
+    await storage.save(session);
+
+    final restored = await storage.read();
+    expect(restored?.token, session.token);
+    expect(restored?.expiresAt.toUtc(), session.expiresAt.toUtc());
+    expect(restored?.investor.investorId, 'INV100245');
+    expect(restored?.investor.name, 'Demo Investor');
+  });
+
+  test(
+    'stores only the token, expiry and investor - never a password',
+    () async {
+      await storage.save(demoSession());
+      expect(secure.values.keys, {
+        SecureKeys.sessionToken,
+        SecureKeys.sessionExpiry,
+        SecureKeys.sessionInvestor,
+      });
+    },
+  );
+
+  test('nothing saved → null', () async {
+    expect(await storage.read(), isNull);
+  });
+
+  test('a partial session → null', () async {
+    await storage.save(demoSession());
+    await secure.delete(SecureKeys.sessionExpiry);
+    expect(await storage.read(), isNull);
+  });
+
+  for (final (field, value) in [
+    (SecureKeys.sessionExpiry, 'not a date'),
+    (SecureKeys.sessionInvestor, '{broken json'),
+    (SecureKeys.sessionInvestor, '[1, 2]'),
+  ]) {
+    test('an unreadable $field → null, and everything is wiped', () async {
+      await storage.save(demoSession());
+      secure.values[field] = value;
+
+      expect(await storage.read(), isNull);
+      expect(secure.values, isEmpty);
+    });
+  }
+
+  test('clear removes every session key', () async {
+    await storage.save(demoSession());
+    await storage.clear();
+    expect(secure.values, isEmpty);
+    expect(await storage.read(), isNull);
+  });
+
+  test('Session survives the JSON it is restored from', () {
+    final s = demoSession();
+    expect(
+      Session.fromJson({
+        'token': s.token,
+        'expiresAt': s.expiresAt.toIso8601String(),
+        'investor': {'investorId': 'INV1', 'name': 'A'},
+      }).investor.investorId,
+      'INV1',
+    );
+  });
+}

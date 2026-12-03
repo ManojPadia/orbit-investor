@@ -13,3 +13,51 @@ flutter pub get
 dart run build_runner build
 flutter run
 ```
+
+## Test coverage
+
+```bash
+flutter test                 # 386 tests
+flutter test --coverage      # writes coverage/lcov.info
+```
+
+No test touches a real network. Data-layer tests drive the real `ApiClient`
+over a scripted Dio adapter (`test/helpers/scripted_adapter.dart`) or
+`http_mock_adapter`. Controllers get fake repositories, or `mocktail`
+mocks for login. Widget and flow tests run the **whole app stack** against
+in-memory storage (`test/helpers/test_overrides.dart`): Dio, interceptors,
+the mock backend over the real `assets/mock` files, repositories and
+controllers. Only the keystore and Hive are swapped for in-memory versions.
+
+### What is tested
+
+| Area | Tests |
+|---|---|
+| Calculator (CAL-06) | All six reference cases from the brief, checked to the rupee as formatted text (`₹23,23,391`). Annuity-due maths, full precision until display, largest inputs |
+| Validation | Login and calculator rules with the brief's exact messages (`Enter an amount between ₹500 and ₹1,00,000`), boundaries, non-numeric input, more than 2 decimals |
+| Formatting | `₹5,10,273.22`, `+14.67%` / `−3.10%`, `16 Nov 2026`, NAV 4 dp, units 3 dp, whole rupees, compact axis labels |
+| Enums & JSON | Every API enum maps to a label, unknown values show "Other". Each model parses the real mock responses. Null fields, unknown enums, wrong types and malformed bodies become `InvalidResponseException`, never a crash |
+| Repository contract | `test/data/repository_contract_test.dart` runs **every read endpoint** (summary, holdings, scheme, SIPs, transaction page, transaction details) through success, offline, timeout, 500, 503, 404, 401, wrong JSON shape and a non-JSON body. Each failure becomes the right typed error, and only offline / timeout / 5xx fall back to the cache. 404, 401 and bad bodies are never hidden by an old copy. Login gets the same matrix in `auth_repository_test` |
+| Error messages | Each error type has a friendly message and a Retry decision. Raw exception text is never shown |
+| Offline & security | Real Hive in a temp folder: the `.hive` file holds no readable amount, name, folio or field name. A lost or damaged key gives an empty working cache instead of a crash at launch. Logout, expiry and an expired session found at startup each wipe the token and the cache. The session round-trips through the keystore, and an unreadable session is wiped |
+| Controllers | Login: no duplicate submit, invalid input never sent, friendly errors. Pagination: pages appended in order, no page requested twice, a page-2 failure keeps the rows and Retry recovers, end of list, refresh, filters, rows that shifted between pages not shown twice. Home sections, portfolio sort and filter, calculator per-mode inputs |
+| Widgets & flows | Login validation, spinner and flow. Home with one section failing while the others render. Each section's loading, empty and error + Retry states, and pull-to-refresh. History pagination and filters; details for SUCCESS / PENDING / FAILED and 404. Portfolio and scheme details. Calculator. Tabs, back behaviour, session expiry. Load online, then relaunch offline |
+| Layout (COM-05) | Login, Home, History, Details, Portfolio, Scheme and Calculator at 360×640 and 430×932 with 1.3× text: no overflow |
+
+### Coverage
+
+Line coverage excludes generated `*.g.dart` files.
+
+| Layer | Lines |
+|---|---|
+| **Overall** | **94.3%** (2,689 / 2,853) |
+| Overall without the developer settings sheet | 95.8% |
+| `features/*/domain` (models, calculator, validators) | 97–100% |
+| `features/*/data` (repositories, session storage) | 100% |
+| `features/*/application` (controllers) | 88–100% |
+| `features/*/presentation` | 94–100% |
+| `core/network` (client, error mapping, cache fallback, mock server) | 92% |
+
+**Not covered, on purpose:**
+- The debug-only developer settings sheet, which is a demo tool.
+- The platform wrappers that need a real device: `FlutterSecureStore` and the `connectivity_plus` check in `providers.dart`. Tests replace them with in-memory versions.
