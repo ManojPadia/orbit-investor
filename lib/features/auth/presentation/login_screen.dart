@@ -65,7 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final busy = state.isSubmitting;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -178,7 +178,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 width: AppSizes.inlineSpinner,
                                 child: CircularProgressIndicator(
                                   strokeWidth: AppSizes.inlineSpinnerStroke,
-                                  color: Colors.white,
+                                  color: AppColors.onNavy,
                                   semanticsLabel: AppStrings.loggingIn,
                                 ),
                               )
@@ -222,7 +222,7 @@ class _Brand extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: const Icon(Icons.trending_up, color: Colors.white),
+            child: const Icon(Icons.trending_up, color: AppColors.onNavy),
           ),
         ),
         const SizedBox(width: AppSpacing.lg),
