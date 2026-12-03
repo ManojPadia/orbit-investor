@@ -18,7 +18,7 @@ class Fetched<T> {
 ///
 /// 1. Fetch the raw JSON and parse it into models.
 /// 2. On success, store the raw JSON in the encrypted cache.
-/// 3. If the network is unavailable (offline, timeout, 5xx), serve the last
+/// 3. If the network is unavailable (offline, timeout, 5xx, 429), serve the last
 ///    cached copy, flagged with its save time so the UI can say so.
 /// Errors that a cached copy cannot fix (401, 404, invalid response) are
 /// rethrown unchanged.
@@ -34,14 +34,15 @@ Future<Fetched<T>> networkFirst<T>({
     try {
       data = parse(raw);
     } on Object catch (e) {
-      throw mapError(e);
+      throw mapParseError(e);
     }
     await _tryWrite(cache, cacheKey, raw);
     return Fetched(data);
   } on ApiException catch (error) {
     final canFallBack = error is NoInternetException ||
         error is TimeoutException ||
-        error is ServerException;
+        error is ServerException ||
+        error is TooManyRequestsException;
     if (!canFallBack) rethrow;
 
     final cached = await cache.read(cacheKey);

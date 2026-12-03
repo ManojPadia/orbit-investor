@@ -44,6 +44,33 @@ void main() {
     expect(mapError(_status(418)), isA<UnknownApiException>());
   });
 
+  test('client errors get their own types, not "Unknown"', () {
+    for (final code in [400, 409, 422]) {
+      expect(
+        mapError(_status(code)),
+        isA<BadRequestException>().having((e) => e.statusCode, 'status', code),
+      );
+    }
+    expect(mapError(_status(403)), isA<ForbiddenException>());
+    expect(mapError(_status(429)), isA<TooManyRequestsException>());
+  });
+
+  test('a TypeError outside parsing is our bug, not a bad response', () {
+    Object? typeError;
+    try {
+      (Object() as dynamic) as int;
+    } on TypeError catch (e) {
+      typeError = e;
+    }
+    expect(mapError(typeError!), isA<UnknownApiException>());
+  });
+
+  test('anything thrown while parsing a body is an invalid response', () {
+    expect(mapParseError(StateError('x')), isA<InvalidResponseException>());
+    expect(mapParseError(const FormatException('x')), isA<InvalidResponseException>());
+    expect(mapParseError(const NotFoundException()), isA<NotFoundException>());
+  });
+
   test('INVALID_CREDENTIALS error code wins over the 401 status', () {
     final e = _status(401, {
       'error': {'code': 'INVALID_CREDENTIALS', 'message': 'x'},

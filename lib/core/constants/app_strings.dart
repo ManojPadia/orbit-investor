@@ -33,6 +33,11 @@ abstract final class AppStrings {
   static const errorInvalidResponse =
       'We received an unexpected response. Please try again.';
   static const errorUnknown = 'Something went wrong. Please try again.';
+  static const errorBadRequest =
+      'We could not process this request. Please check the details and try again.';
+  static const errorForbidden = 'You do not have access to this information.';
+  static const errorTooManyRequests =
+      'Too many requests. Please wait a moment and try again.';
 
   // Login (SCR-01).
   static const loginTitle = 'Welcome back';

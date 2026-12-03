@@ -37,6 +37,21 @@ void main() {
       true,
     ),
     (UnknownApiException(), 'Something went wrong. Please try again.', true),
+    (
+      BadRequestException(422),
+      'We could not process this request. Please check the details and try again.',
+      false,
+    ),
+    (
+      ForbiddenException(),
+      'You do not have access to this information.',
+      false,
+    ),
+    (
+      TooManyRequestsException(),
+      'Too many requests. Please wait a moment and try again.',
+      true,
+    ),
   ];
 
   for (final (error, message, retryable) in cases) {

@@ -94,8 +94,13 @@ abstract final class CacheKeys {
 
 /// HTTP status codes the app reacts to.
 abstract final class HttpStatusCode {
+  static const badRequest = 400;
   static const unauthorized = 401;
+  static const forbidden = 403;
   static const notFound = 404;
+  static const conflict = 409;
+  static const unprocessableEntity = 422;
+  static const tooManyRequests = 429;
   static const internalServerError = 500;
   static const serviceUnavailable = 503;
 

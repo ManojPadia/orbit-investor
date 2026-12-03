@@ -67,6 +67,34 @@ final class UnauthorizedException extends ApiException {
   bool get isRetryable => false;
 }
 
+/// The server refused the request as invalid (HTTP 400, 409, 422). Sending
+/// the same request again will fail the same way.
+final class BadRequestException extends ApiException {
+  const BadRequestException(this.statusCode);
+  final int statusCode;
+  @override
+  String get userMessage => AppStrings.errorBadRequest;
+  @override
+  bool get isRetryable => false;
+}
+
+/// Signed in, but not allowed to see this resource (HTTP 403). Unlike 401,
+/// the session is still valid, so the user is not signed out.
+final class ForbiddenException extends ApiException {
+  const ForbiddenException();
+  @override
+  String get userMessage => AppStrings.errorForbidden;
+  @override
+  bool get isRetryable => false;
+}
+
+/// Rate-limited (HTTP 429): retrying after a short wait can succeed.
+final class TooManyRequestsException extends ApiException {
+  const TooManyRequestsException();
+  @override
+  String get userMessage => AppStrings.errorTooManyRequests;
+}
+
 /// The server answered, but the body was not what the app expects.
 final class InvalidResponseException extends ApiException {
   const InvalidResponseException();
@@ -75,7 +103,8 @@ final class InvalidResponseException extends ApiException {
       AppStrings.errorInvalidResponse;
 }
 
-/// Anything else (a 4xx we do not model, a cancelled request, ...).
+/// Anything else (an unmodelled status, a cancelled request, a bug in the
+/// app's own code).
 final class UnknownApiException extends ApiException {
   const UnknownApiException();
   @override

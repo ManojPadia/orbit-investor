@@ -38,6 +38,12 @@ void main() {
     );
   });
 
+  test('rate limiting (429) also falls back to the cached copy', () async {
+    await fetch(() async => {'v': 1});
+    final r = await fetch(() async => throw const TooManyRequestsException());
+    expect(r.isFromCache, isTrue);
+  });
+
   test('404 is not hidden by the cache', () async {
     await fetch(() async => {'v': 1});
     expect(

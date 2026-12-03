@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../logging/app_logger.dart';
+import 'api_exception.dart';
 import 'error_mapper.dart';
 
 /// Thin wrapper over [Dio] used by every repository.
@@ -37,18 +38,25 @@ class ApiClient {
     Future<Response<Object>> Function() request,
     T Function(Object? body) parse,
   ) async {
+    final Response<Object> response;
     try {
-      final response = await request();
+      response = await request();
+    } on Object catch (error) {
+      throw _logged(path, mapError(error));
+    }
+    // Parsed separately: a failure here is always a bad body.
+    try {
       return parse(response.data);
     } on Object catch (error) {
-      final mapped = mapError(error);
-      // Only the resource and the error *type* are logged - never bodies,
-      // amounts, credentials, or the ids inside the path.
-      AppLogger.warn(
-        'Request failed: ${_resource(path)} -> ${mapped.runtimeType}',
-      );
-      throw mapped;
+      throw _logged(path, mapParseError(error));
     }
+  }
+
+  /// Only the resource and the error *type* are logged - never bodies,
+  /// amounts, credentials, or the ids inside the path.
+  static ApiException _logged(String path, ApiException error) {
+    AppLogger.warn('Request failed: ${_resource(path)} -> ${error.runtimeType}');
+    return error;
   }
 
   /// `/transactions/TXN26111801` → `transactions`: the endpoint, no ids.
